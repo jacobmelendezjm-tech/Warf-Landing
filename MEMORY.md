@@ -16,7 +16,7 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 
 ## Enlaces
 
-- Repo: https://github.com/jacobmelendezjm-tech/Warf-Landing (rama `main`, aún sin push)
+- Repo: https://github.com/jacobmelendezjm-tech/Warf-Landing (rama `main`)
 - Vercel: proyecto `warf-landing` → https://warf-landing.vercel.app/ (conectado al repo; **cada push a `main` despliega**)
 - Carpeta local enlazada con `vercel link` (`.vercel/`, ignorada por git).
 
@@ -79,9 +79,9 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - [x] Logo y fotos extraídos de la guía → `public/`.
 - [x] Tema de marca, 8 secciones, formulario, baja, 7 páginas legales, banner de cookies, 404.
 - [x] Verificación en localhost (escritorio y móvil).
-- [ ] **Revisión del usuario en localhost** ← siguiente paso.
-- [ ] Primer commit + push a `main` (despliega en Vercel) — solo con aprobación.
-- [ ] Base de datos de inscripciones → ver `PENDIENTES.md` (se decide al final).
+- [x] Revisión del usuario en localhost (aprobada).
+- [x] Primer commit `02262df` + push a `main` → desplegado en https://warf-landing.vercel.app (todas las rutas 200, 404 correcto).
+- [ ] **Base de datos de inscripciones** ← siguiente paso. Ver `PENDIENTES.md`.
 - [ ] Comprobar la URL publicada en una ventana privada, en escritorio y móvil.
 
 ## Decisiones
@@ -95,9 +95,11 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - 2026-12-14: errores en `#f87171` sobre oscuro (el rojo de marca no llega a 4,5:1 en texto pequeño).
 - 2026-12-14: cookie opcional = medición de audiencia con Vercel Web Analytics, así el banner ofrece aceptar, rechazar y configurar de verdad.
 - 2026-12-14: las fotos de la guía se declaran «ilustrativas» y en «Uso responsable de IA», posible origen IA.
+- 2026-12-14: si localhost:3000 muestra «IRONLOG · Sin conexión», es el service worker de otro proyecto en el navegador: DevTools → Application → Clear site data.
 - 2026-12-14: `border-transparent` va en cada variante del botón y no en la base (el paquete `cn` no fusiona clases cuando se usa `buttonVariants` sin `cn`).
 
 ## Registro de cambios
 
 - 2026-12-14: init del proyecto, skill shadcn, remoto git, enlace a Vercel, `PENDIENTES.md` y este archivo.
 - 2026-12-14: landing completa, legales, cookies, baja, verificación con Playwright + axe; pendiente de revisión del usuario.
+- 2026-12-14: primer despliegue a producción (commit `02262df`), aprobado por el usuario tras revisar en localhost.
