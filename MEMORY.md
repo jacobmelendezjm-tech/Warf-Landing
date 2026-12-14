@@ -1,0 +1,103 @@
+# MEMORY — WARF Landing
+
+Bitácora viva del proyecto. Quien retome el trabajo (persona o IA) debe leer esto primero.
+Se actualiza en cada avance. Última actualización: 2026-12-14.
+
+## Qué es
+
+Práctica DAW2: landing de **WARF (World Animals Rights Foundation)**, una ONG que defiende la dignidad de todos los seres vivos.
+Objetivo de la página: explicar qué defiende WARF e invitar a **unirse gratis** a su comunidad para recibir información por correo.
+Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa URL, en escritorio y móvil.
+
+- Consignas: `Consignas/Actividad DAW2 · Diseña la landing de WARF.pdf`
+- Rúbrica (4 criterios × 25 %): `Consignas/Rubricas.pdf`
+- Guía de marca (7 págs.): `Consignas/Binder1-1.pdf`
+- `Consignas/` no se sube a git.
+
+## Enlaces
+
+- Repo: https://github.com/jacobmelendezjm-tech/Warf-Landing (rama `main`, aún sin push)
+- Vercel: proyecto `warf-landing` → https://warf-landing.vercel.app/ (conectado al repo; **cada push a `main` despliega**)
+- Carpeta local enlazada con `vercel link` (`.vercel/`, ignorada por git).
+
+## Flujo de trabajo (acordado con el usuario)
+
+1. Todo se revisa primero en **http://localhost:3000** (`npm run dev`; el usuario suele tener ya uno abierto).
+2. **No se hace push ni deploy** hasta que el usuario lo apruebe.
+3. Actualizar este archivo después de cada avance.
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind v4.
+- shadcn/ui, preset `b27GcrRo` (estilo `base-rhea`, Base UI, iconos lucide). `cn` viene del paquete `cn`.
+- `@vercel/analytics` (solo se carga con consentimiento) y `server-only`.
+- Skill de agente `shadcn` en `.agents/skills/` (enlazada en `.claude/skills/`).
+- Comandos: `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format`.
+
+## Mapa del código
+
+| Ruta | Qué es |
+|---|---|
+| `app/layout.tsx` | Inter 300/700/900, `lang="es"`, clase `dark`, banner de cookies (primero en el DOM), cabecera, pie |
+| `app/page.tsx` | Las 8 secciones, en orden |
+| `components/landing/*.tsx` | `hero` · `mission` · `principles` · `why-join` · `community` · `email-content` · `faq` · `signup` |
+| `components/signup-form.tsx` | Formulario (cliente): validación en vivo, errores accesibles, foco, confirmación |
+| `app/actions.ts` | Server actions `subscribe` y `unsubscribe` (validan también en servidor) |
+| `lib/validation.ts` | Regex de correo y mensajes de error compartidos |
+| `lib/subscribers.ts` | **Almacén PROVISIONAL en memoria** → conectar a Supabase (ver PENDIENTES.md) |
+| `lib/consent.ts` + `components/cookie-consent.tsx` | Cookie técnica `warf_consent` (6 meses), banner y diálogo de preferencias |
+| `components/legal-page.tsx` | Plantilla legal + `<Pending/>` + tabla del responsable |
+| `app/{aviso-legal,privacidad,cookies,condiciones-de-uso,uso-responsable-ia,seguridad,contacto-legal}` | Las 7 páginas legales |
+| `app/baja` | Página para darse de baja (respuesta neutra, no revela si el correo existía) |
+| `lib/site.ts` | Datos de la organización (pendientes), texto del consentimiento, enlaces |
+| `app/globals.css` | Tokens de marca, `.surface-light` (secciones claras), retícula `.grid-warf` 12 col |
+| `public/brand/` | Logos blanco y negro (PNG transparentes, extraídos de la guía) |
+| `public/photos/` | Fotos de la guía (rata, lobo, ciervo, comunidad, parche, pancarta) en WebP |
+
+## Cumplimiento de la rúbrica (verificado en localhost)
+
+**Diseño de marca**
+- Obsidian `#171717` de fondo dominante; Cloud `#f5f5f5` en 2 secciones claras (Principios, Correo); Signal Red solo en CTA, barras y palabras clave.
+- Inter 900 en titulares, 700 en subtítulos/CTA, 300 en texto.
+- Logo blanco sobre oscuro (cabecera, pie) y negro sobre claro (ejemplo de correo); ≥120 px; proporción fija; espacio de seguridad.
+- Fotos de estudio de la guía, sin violencia. Retícula de 12 columnas → 8 (tablet) → 4 (móvil).
+
+**Contenido**: 8 secciones (Portada, Misión, Principios, Por qué unirse, Comunidad, Qué recibirás por correo, Preguntas frecuentes, Inscripción). Sin lorem ipsum, sin cifras, campañas ni testimonios inventados. CTA sin presión.
+
+**Formulario** (probado con Playwright): vacío, correo inválido, sin casilla, casilla sin marcar por defecto, alta correcta (limpia el formulario y mueve el foco a la confirmación), duplicado, baja. Información de finalidad, responsable y derechos junto al campo, con enlace a privacidad. Campo trampa anti-bots.
+
+**Cookies y legal**: «Aceptar» y «Rechazar» idénticos (mismo tamaño y color); «Configurar» abre un diálogo; la analítica está desactivada por defecto y solo se carga tras aceptar; se reabre desde «Configurar cookies» en el pie y en /cookies. Las 7 páginas legales devuelven 200.
+
+**Accesibilidad**: axe-core (WCAG 2.2 AA + buenas prácticas) sin incidencias en /, /privacidad, /baja y /cookies. Enlace «Saltar al contenido», foco visible, menú móvil con `aria-expanded` y cierre con Escape, sin scroll horizontal a 390 px.
+
+**Calidad**: `lint`, `typecheck` y `build` en verde (12 rutas estáticas).
+
+## Estado
+
+- [x] Proyecto Next.js + shadcn creado y movido a la raíz.
+- [x] Remoto git y proyecto Vercel conectados (`vercel.json` fuerza el framework Next.js).
+- [x] Logo y fotos extraídos de la guía → `public/`.
+- [x] Tema de marca, 8 secciones, formulario, baja, 7 páginas legales, banner de cookies, 404.
+- [x] Verificación en localhost (escritorio y móvil).
+- [ ] **Revisión del usuario en localhost** ← siguiente paso.
+- [ ] Primer commit + push a `main` (despliega en Vercel) — solo con aprobación.
+- [ ] Base de datos de inscripciones → ver `PENDIENTES.md` (se decide al final).
+- [ ] Comprobar la URL publicada en una ventana privada, en escritorio y móvil.
+
+## Decisiones
+
+- 2026-12-14: **flujo de trabajo**: todo se revisa primero en `http://localhost:3000`. No se hace push ni deploy a Vercel hasta que el usuario lo apruebe.
+- 2026-12-14: el almacenamiento de inscripciones (Supabase) se deja para el final, a petición del usuario. Ver `PENDIENTES.md`.
+- 2026-12-14: el preset de Vercel estaba en «Other»; se fuerza Next.js con `vercel.json`.
+- 2026-12-14: `Consignas/`, `.agents/` y `.claude/` no se suben al repo.
+- 2026-12-14: modo oscuro fijo (dark-first de la guía); se eliminó el `ThemeProvider` y el atajo de teclado «d».
+- 2026-12-14: texto blanco `#fff` sobre Signal Red en botones (4,8:1, AA); Cloud daría 4,4:1.
+- 2026-12-14: errores en `#f87171` sobre oscuro (el rojo de marca no llega a 4,5:1 en texto pequeño).
+- 2026-12-14: cookie opcional = medición de audiencia con Vercel Web Analytics, así el banner ofrece aceptar, rechazar y configurar de verdad.
+- 2026-12-14: las fotos de la guía se declaran «ilustrativas» y en «Uso responsable de IA», posible origen IA.
+- 2026-12-14: `border-transparent` va en cada variante del botón y no en la base (el paquete `cn` no fusiona clases cuando se usa `buttonVariants` sin `cn`).
+
+## Registro de cambios
+
+- 2026-12-14: init del proyecto, skill shadcn, remoto git, enlace a Vercel, `PENDIENTES.md` y este archivo.
+- 2026-12-14: landing completa, legales, cookies, baja, verificación con Playwright + axe; pendiente de revisión del usuario.

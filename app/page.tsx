@@ -1,19 +1,28 @@
-import { Button } from "@/components/ui/button"
+import { Community } from "@/components/landing/community"
+import { EmailContent } from "@/components/landing/email-content"
+import { Faq } from "@/components/landing/faq"
+import { Hero } from "@/components/landing/hero"
+import { Mission } from "@/components/landing/mission"
+import { Principles } from "@/components/landing/principles"
+import { Signup } from "@/components/landing/signup"
+import { WhyJoin } from "@/components/landing/why-join"
 
+/**
+ * Landing de WARF: 8 secciones en una única página.
+ * 1 Portada · 2 Misión · 3 Principios · 4 Por qué unirse · 5 Comunidad
+ * 6 Qué recibirás por correo · 7 Preguntas frecuentes · 8 Inscripción
+ */
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <>
+      <Hero />
+      <Mission />
+      <Principles />
+      <WhyJoin />
+      <Community />
+      <EmailContent />
+      <Faq />
+      <Signup />
+    </>
   )
 }
