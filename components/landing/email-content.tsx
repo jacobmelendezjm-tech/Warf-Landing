@@ -52,7 +52,7 @@ export function EmailContent() {
           <ul className="flex flex-col gap-7">
             {items.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-5">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-white">
+                <span className="neu flex size-12 shrink-0 items-center justify-center rounded-xl text-obsidian">
                   <Icon aria-hidden="true" className="size-5" />
                 </span>
                 <div className="flex flex-col gap-1">
@@ -62,7 +62,7 @@ export function EmailContent() {
               </li>
             ))}
           </ul>
-          <p className="flex items-start gap-3 rounded-lg border border-border bg-white p-5 leading-relaxed">
+          <p className="neu-inset flex items-start gap-3 rounded-xl p-5 leading-relaxed">
             <CalendarIcon
               aria-hidden="true"
               className="mt-0.5 size-5 shrink-0"
@@ -78,8 +78,20 @@ export function EmailContent() {
         </div>
 
         {/* Ejemplo de correo: logotipo negro sobre fondo claro. */}
-        <figure className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-8">
-          <div className="overflow-hidden rounded-xl border border-border bg-white shadow-[0_1px_0_rgb(23_23_23/0.06)]">
+        <figure className="col-span-4 [perspective:1400px] md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-8 lg:mt-16">
+          <div
+            data-float3d
+            className="relative overflow-hidden rounded-2xl border border-border bg-white shadow-[0_2px_0_rgb(23_23_23/0.04),0_50px_100px_-40px_rgb(23_23_23/0.45),0_20px_40px_-25px_rgb(23_23_23/0.3)] [transform-style:preserve-3d]"
+          >
+            {/* Barra de ventana del cliente de correo. */}
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-1.5 border-b border-border bg-[#fafafa] px-4 py-3"
+            >
+              <span className="size-2.5 rounded-full bg-obsidian/15" />
+              <span className="size-2.5 rounded-full bg-obsidian/15" />
+              <span className="size-2.5 rounded-full bg-obsidian/15" />
+            </div>
             <div className="flex flex-col gap-1 border-b border-border px-6 py-4 text-sm">
               <p>
                 <span className="font-bold">De:</span> WARF
@@ -114,7 +126,7 @@ export function EmailContent() {
               </div>
             </div>
           </div>
-          <figcaption className="mt-3 text-sm text-obsidian/70">
+          <figcaption className="mt-8 text-sm text-obsidian/70">
             Ejemplo orientativo de un correo de WARF.
           </figcaption>
         </figure>

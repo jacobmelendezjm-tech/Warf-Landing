@@ -1,5 +1,7 @@
 # Pendientes — WARF Landing
 
+> **Orden acordado (2026-12-14):** 1) mejorar la estética de la página; 2) base de datos de inscripciones (§1); 3) analítica en Vercel (§2). La web ya está publicada en https://warf-landing.vercel.app, pero el formulario aún no guarda los correos.
+
 ## 1. Guardar las inscripciones en una base de datos (decidir al final)
 
 El formulario ya valida el correo y la casilla de consentimiento, y muestra errores y la confirmación de alta.

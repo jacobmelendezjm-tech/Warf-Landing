@@ -97,7 +97,7 @@ export function SignupForm() {
         className="outline-none"
       >
         {done ? (
-          <Alert className="border-cloud/30 bg-cloud/5">
+          <Alert className="animate-in border-cloud/30 bg-cloud/5 duration-700 zoom-in-95 fade-in slide-in-from-bottom-2">
             <CheckCircle2Icon aria-hidden="true" className="text-cloud" />
             <AlertTitle className="text-base font-bold text-cloud">
               {state.status === "success"
@@ -169,7 +169,7 @@ export function SignupForm() {
               aria-describedby={
                 errors.email ? "email-error email-info" : "email-info"
               }
-              className="h-13 rounded-lg border-input bg-white/5 px-4 text-base md:text-base"
+              className="neu-dark-inset h-14 rounded-xl border-input bg-black/25 px-5 text-base transition-[border-color,box-shadow] md:text-base"
             />
             <FieldError
               id="email-error"

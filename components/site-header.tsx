@@ -11,6 +11,49 @@ import { cn } from "@/lib/utils"
 
 export function SiteHeader() {
   const [open, setOpen] = React.useState(false)
+  const [scrolled, setScrolled] = React.useState(false)
+  const [active, setActive] = React.useState<string | null>(null)
+  const barRef = React.useRef<HTMLSpanElement>(null)
+
+  // Progreso de lectura y cabecera compacta al bajar.
+  React.useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const p = max > 0 ? window.scrollY / max : 0
+      barRef.current?.style.setProperty("transform", `scaleX(${p})`)
+      setScrolled(window.scrollY > 24)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [])
+
+  // Sección activa en el menú.
+  React.useEffect(() => {
+    const ids = navLinks.map((l) => l.href.split("#")[1])
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el))
+    if (!sections.length) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id)
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    )
+    sections.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
 
   React.useEffect(() => {
     if (!open) return
@@ -20,14 +63,27 @@ export function SiteHeader() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-obsidian/92 backdrop-blur-md">
+    <header
+      data-scrolled={scrolled || undefined}
+      className="sticky top-0 z-40 border-b border-transparent bg-obsidian/70 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color] duration-500 data-scrolled:border-border data-scrolled:bg-obsidian/90"
+    >
+      <span
+        ref={barRef}
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-[-1px] h-px origin-left scale-x-0 bg-signal"
+      />
       <a
         href="#contenido"
         className="sr-only z-50 rounded-md bg-cloud px-4 py-2 font-bold text-obsidian focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
       >
         Saltar al contenido
       </a>
-      <div className="container-warf flex h-18 items-center justify-between gap-6">
+      <div
+        className={cn(
+          "container-warf flex items-center justify-between gap-6 transition-[height] duration-500",
+          scrolled ? "h-16" : "h-18"
+        )}
+      >
         {/* Espacio de seguridad alrededor del logotipo: py-2 + px-1. */}
         <Link
           href="/"
@@ -43,7 +99,10 @@ export function SiteHeader() {
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="rounded-sm text-sm font-bold text-cloud/80 transition-colors hover:text-cloud"
+                  aria-current={
+                    active === l.href.split("#")[1] ? "true" : undefined
+                  }
+                  className="relative rounded-sm py-1 text-sm font-bold text-cloud/80 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-signal after:transition-transform after:duration-500 hover:text-cloud hover:after:scale-x-100 aria-[current]:text-cloud aria-[current]:after:scale-x-100"
                 >
                   {l.label}
                 </Link>
@@ -55,6 +114,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-3">
           <Link
             href="/#inscripcion"
+            data-magnetic
             className={cn(
               buttonVariants({ size: "lg" }),
               "hidden sm:inline-flex"

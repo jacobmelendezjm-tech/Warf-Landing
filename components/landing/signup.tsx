@@ -10,9 +10,25 @@ export function Signup() {
     <section
       id="inscripcion"
       aria-labelledby="inscripcion-titulo"
-      className="section-y border-t border-border"
+      className="section-y relative isolate overflow-hidden border-t border-border"
     >
-      <div className="container-warf grid-warf items-start">
+      {/* Fondo: el ciervo a sangre, oscurecido para que el texto respire. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <div data-parallax="0.2" className="absolute inset-x-0 -inset-y-[12%]">
+          <Image
+            src={ciervo}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-[30%_50%] opacity-60"
+            placeholder="blur"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-l from-obsidian via-obsidian/75 to-obsidian/35" />
+        <div className="absolute inset-0 bg-gradient-to-b from-obsidian via-transparent to-obsidian" />
+      </div>
+
+      <div className="container-warf grid-warf items-center">
         <div className="col-span-4 flex flex-col gap-10 md:col-span-8 lg:col-span-5">
           <SectionHeading
             id="inscripcion-titulo"
@@ -24,19 +40,9 @@ export function Signup() {
             }
             lead="Deja tu correo y recibe información para defender la vida consciente. Es gratis, es voluntario y puedes irte cuando quieras."
           />
-          <figure className="photo-frame hidden aspect-[10/7] md:block">
-            <Image
-              src={ciervo}
-              alt="Un ciervo con astas levanta la cabeza con calma, en un entorno natural en penumbra."
-              fill
-              sizes="(min-width: 1024px) 35vw, 80vw"
-              className="object-cover"
-              placeholder="blur"
-            />
-          </figure>
         </div>
 
-        <div className="col-span-4 rounded-xl border border-border bg-[#1c1c1c] p-6 sm:p-8 md:col-span-8 lg:col-span-6 lg:col-start-7 lg:p-10">
+        <div className="glass col-span-4 rounded-2xl p-6 sm:p-8 md:col-span-8 lg:col-span-6 lg:col-start-7 lg:p-10">
           <h3 className="mb-2 text-2xl">Recibe información de WARF</h3>
           <p className="mb-8 leading-relaxed text-cloud/80">
             Un solo campo y una casilla. Tardas menos de un minuto.

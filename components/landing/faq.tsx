@@ -120,17 +120,17 @@ export function Faq() {
           }
           className="col-span-4 md:col-span-8 lg:col-span-4"
         />
-        <Accordion className="col-span-4 rounded-xl md:col-span-8 lg:col-span-8 lg:col-start-5">
+        <Accordion className="glass col-span-4 rounded-2xl md:col-span-8 lg:col-span-8 lg:col-start-5">
           {faqs.map((f) => (
             <AccordionItem
               key={f.q}
               value={f.q}
-              className="data-open:bg-white/[0.03]"
+              className="transition-colors duration-500 hover:bg-white/[0.025] data-open:bg-white/[0.04]"
             >
-              <AccordionTrigger className="px-6 py-5 text-lg">
+              <AccordionTrigger className="items-center px-6 py-6 text-lg hover:no-underline md:px-8">
                 {f.q}
               </AccordionTrigger>
-              <AccordionContent className="px-2 text-lg leading-relaxed text-cloud/80 [&_a]:font-bold [&_a]:text-cloud">
+              <AccordionContent className="px-2 pr-16 text-lg leading-relaxed text-cloud/80 md:px-4 [&_a]:font-bold [&_a]:text-cloud">
                 {f.a}
               </AccordionContent>
             </AccordionItem>

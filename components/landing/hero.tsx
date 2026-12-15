@@ -1,10 +1,9 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react"
 
+import { HeroParticles } from "@/components/landing/hero-particles"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import rata from "@/public/photos/rata.webp"
 
 const facts = [
   { value: "0 €", label: "de cuota, ahora y siempre" },
@@ -19,15 +18,27 @@ export function Hero() {
       aria-labelledby="portada-titulo"
       className="relative overflow-hidden"
     >
-      <div className="container-warf grid-warf items-center pt-14 pb-20 md:pt-20 lg:min-h-[calc(100svh-4.5rem)] lg:pt-16 lg:pb-24">
-        <div className="col-span-4 flex flex-col gap-7 md:col-span-8 lg:col-span-7">
-          <span className="brand-bar" aria-hidden="true" />
-          <p className="eyebrow text-cloud/70">
-            World Animals Rights Foundation
-          </p>
+      {/* Retícula técnica muy tenue: profundidad sin añadir color. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(245_245_245/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(245_245_245/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_70%_40%,black_10%,transparent_70%)] [background-size:72px_72px]"
+      />
+
+      <div className="container-warf grid-warf relative items-center pt-12 pb-16 md:pt-16 lg:min-h-[calc(100svh-4.5rem)] lg:gap-y-8 lg:pt-8 lg:pb-10">
+        <div
+          data-enter
+          className="col-span-4 flex flex-col gap-6 md:col-span-8 lg:col-span-7"
+        >
+          <div className="flex items-center gap-4">
+            <span className="brand-bar" aria-hidden="true" />
+            <p className="eyebrow text-cloud/70">
+              World Animals Rights Foundation
+            </p>
+          </div>
           <h1
             id="portada-titulo"
-            className="text-5xl leading-[0.98] sm:text-6xl lg:text-7xl xl:text-[5.5rem]"
+            data-split="load"
+            className="text-5xl leading-[0.98] sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]"
           >
             La vida consciente merece{" "}
             <span className="text-signal">dignidad.</span>
@@ -45,47 +56,43 @@ export function Hero() {
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <Link
               href="#inscripcion"
-              className={buttonVariants({ size: "xl" })}
+              data-magnetic
+              className={cn(
+                buttonVariants({ size: "xl" }),
+                "shadow-[0_10px_40px_-10px_rgb(220_38_38/0.6)]"
+              )}
             >
               Unirme a WARF
-              <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+              <ArrowRightIcon
+                data-icon="inline-end"
+                aria-hidden="true"
+                className="transition-transform group-hover/button:translate-x-1"
+              />
             </Link>
             <Link
               href="#mision"
+              data-magnetic
               className={buttonVariants({ size: "xl", variant: "outline" })}
             >
               Conocer la misión
-              <ArrowDownIcon data-icon="inline-end" aria-hidden="true" />
+              <ArrowDownIcon
+                data-icon="inline-end"
+                aria-hidden="true"
+                className="transition-transform group-hover/button:translate-y-0.5"
+              />
             </Link>
           </div>
         </div>
 
         <div className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-8">
-          <figure className="photo-frame aspect-[4/5]">
-            <Image
-              src={rata}
-              alt="Retrato de estudio de una rata parda con la mirada alzada, sobre un fondo oscuro."
-              fill
-              priority
-              sizes="(min-width: 1024px) 40vw, (min-width: 768px) 75vw, 100vw"
-              className="object-cover object-[60%_50%]"
-              placeholder="blur"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-obsidian/80 to-transparent"
-            />
-            <figcaption className="absolute bottom-4 left-4 text-sm font-bold text-cloud/90">
-              Dignidad antes que espectáculo.
-            </figcaption>
-          </figure>
+          <HeroParticles className="aspect-[4/5]" />
         </div>
 
-        <dl className="col-span-4 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3 md:col-span-8 lg:col-span-12">
+        <dl className="col-span-4 grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-8 lg:col-span-12">
           {facts.map((f) => (
             <div
               key={f.value}
-              className="flex items-baseline gap-3 bg-obsidian px-6 py-5"
+              className="glass spotlight flex items-baseline gap-3 rounded-xl px-6 py-5"
             >
               <dt className="sr-only">{f.label}</dt>
               <dd className="flex items-baseline gap-3">

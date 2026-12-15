@@ -7,8 +7,16 @@ import { legalLinks, navLinks } from "@/lib/site"
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-obsidian">
+    <footer className="relative overflow-hidden border-t border-border bg-obsidian">
       <div className="container-warf flex flex-col gap-12 py-16">
+        {/* Cierre tipográfico: la idea de la marca, a gran escala. */}
+        <p
+          data-split
+          className="max-w-5xl pb-4 text-[clamp(2.5rem,7vw,6.5rem)] leading-[0.95] font-black tracking-tight text-cloud/90"
+        >
+          Todo ser que siente{" "}
+          <span className="text-cloud/35">merece respeto.</span>
+        </p>
         <div className="grid-warf">
           <div className="col-span-4 flex flex-col gap-5 md:col-span-8 lg:col-span-5">
             <div className="w-fit p-1">

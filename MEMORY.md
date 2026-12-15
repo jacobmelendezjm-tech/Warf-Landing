@@ -81,7 +81,9 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - [x] Verificación en localhost (escritorio y móvil).
 - [x] Revisión del usuario en localhost (aprobada).
 - [x] Primer commit `02262df` + push a `main` → desplegado en https://warf-landing.vercel.app (todas las rutas 200, 404 correcto).
-- [ ] **Base de datos de inscripciones** ← siguiente paso. Ver `PENDIENTES.md`.
+- [~] **Mejorar la estética de la página**: rediseño premium hecho en localhost el 2026-12-15 (opción A). Aprobado por el usuario y desplegado en Vercel el 2026-12-15.
+- [ ] Base de datos de inscripciones: aplazada por el usuario hasta después de la estética. Ver `PENDIENTES.md`.
+- [ ] Activar Analytics en el panel de Vercel (o quitar la categoría opcional del banner).
 - [ ] Comprobar la URL publicada en una ventana privada, en escritorio y móvil.
 
 ## Decisiones
@@ -103,3 +105,5 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - 2026-12-14: init del proyecto, skill shadcn, remoto git, enlace a Vercel, `PENDIENTES.md` y este archivo.
 - 2026-12-14: landing completa, legales, cookies, baja, verificación con Playwright + axe; pendiente de revisión del usuario.
 - 2026-12-14: primer despliegue a producción (commit `02262df`), aprobado por el usuario tras revisar en localhost.
+- 2026-12-14: el usuario aplaza la base de datos; la próxima sesión empieza por la estética de la página.
+- 2026-12-15: rediseño premium (opción A elegida por el usuario: WebGL solo en la portada, CSS 3D + GSAP en el resto). Nuevas dependencias: `three`, `gsap`, `@gsap/react`, `lenis`. `components/motion/motion-layer.tsx` anima por atributos `data-*` (secciones siguen siendo de servidor); `components/landing/hero-particles.tsx` = rata en partículas con la foto como alternativa. Glass en oscuro, neomorfismo solo sobre Cloud. Verificado: axe sin fallos, reduced-motion muestra la foto, formulario OK, sin desbordamiento a 390 px, build OK. Aprobado y desplegado (push a `main`).

@@ -41,16 +41,30 @@ export function Community() {
           className="col-span-4 md:col-span-8 lg:col-span-8"
         />
 
-        <ol className="col-span-4 flex flex-col gap-px overflow-hidden rounded-xl border border-border bg-border md:col-span-8 lg:col-span-6">
+        <ol className="relative col-span-4 flex flex-col gap-2 md:col-span-8 lg:col-span-6">
+          {/* Raíl del recorrido y su progreso con el scroll. */}
+          <span
+            aria-hidden="true"
+            className="absolute top-8 bottom-8 left-[2.5rem] w-px bg-border md:left-[2.75rem]"
+          />
+          <span
+            aria-hidden="true"
+            data-progress
+            className="absolute top-8 bottom-8 left-[2.5rem] w-px origin-top bg-signal md:left-[2.75rem]"
+          />
           {steps.map((s, i) => (
-            <li key={s.title} className="flex gap-6 bg-obsidian p-6 md:p-7">
+            <li
+              key={s.title}
+              data-step
+              className="group/step relative flex gap-6 rounded-xl p-5 transition-colors duration-500 md:p-6 [&.is-active]:bg-white/[0.035]"
+            >
               <span
-                className="w-12 shrink-0 text-4xl leading-none font-black text-cloud/35 tabular-nums"
                 aria-hidden="true"
+                className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-obsidian text-sm font-bold text-cloud/70 tabular-nums transition-all duration-500 group-[.is-active]/step:border-signal group-[.is-active]/step:text-cloud group-[.is-active]/step:shadow-[0_0_0_6px_rgb(220_38_38/0.15)]"
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 pt-1.5">
                 <h3 className="text-xl">{s.title}</h3>
                 <p className="leading-relaxed text-cloud/80">{s.text}</p>
               </div>
@@ -59,37 +73,52 @@ export function Community() {
         </ol>
 
         <div className="col-span-4 grid grid-cols-2 gap-4 md:col-span-8 lg:col-span-6">
-          <figure className="photo-frame col-span-2 aspect-[23/10]">
-            <Image
-              src={comunidad}
-              alt="Tres personas sonrientes con ropa de WARF posan juntas al aire libre bajo un cielo nublado."
-              fill
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              className="object-cover"
-              placeholder="blur"
-            />
+          <figure className="photo-frame photo-zoom col-span-2 aspect-[23/10]">
+            <div
+              data-parallax="0.18"
+              className="absolute inset-x-0 -inset-y-[12%]"
+            >
+              <Image
+                src={comunidad}
+                alt="Tres personas sonrientes con ropa de WARF posan juntas al aire libre bajo un cielo nublado."
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="object-cover"
+                placeholder="blur"
+              />
+            </div>
           </figure>
-          <figure className="photo-frame aspect-[4/3]">
-            <Image
-              src={parche}
-              alt="Unas manos sostienen una prenda negra con el parche bordado de WARF."
-              fill
-              sizes="(min-width: 1024px) 22vw, 50vw"
-              className="object-cover"
-              placeholder="blur"
-            />
+          <figure className="photo-frame photo-zoom aspect-[4/3] lg:translate-y-8">
+            <div
+              data-parallax="0.3"
+              className="absolute inset-x-0 -inset-y-[15%]"
+            >
+              <Image
+                src={parche}
+                alt="Unas manos sostienen una prenda negra con el parche bordado de WARF."
+                fill
+                sizes="(min-width: 1024px) 22vw, 50vw"
+                className="object-cover"
+                placeholder="blur"
+              />
+            </div>
           </figure>
-          <figure className="photo-frame aspect-[4/3]">
-            <Image
-              src={pancarta}
-              alt="Una pancarta de cartón escrita a mano con el mensaje «Animals have rights»."
-              fill
-              sizes="(min-width: 1024px) 22vw, 50vw"
-              className="object-cover"
-              placeholder="blur"
-            />
+          <figure className="photo-frame photo-zoom aspect-[4/3]">
+            <div
+              data-parallax="0.12"
+              className="absolute inset-x-0 -inset-y-[10%]"
+            >
+              <Image
+                src={pancarta}
+                alt="Una pancarta de cartón escrita a mano con el mensaje «Animals have rights»."
+                fill
+                sizes="(min-width: 1024px) 22vw, 50vw"
+                className="object-cover"
+                placeholder="blur"
+              />
+            </div>
           </figure>
-          <p className="col-span-2 text-sm leading-relaxed text-cloud/70">
+          <p className="col-span-2 text-sm leading-relaxed text-cloud/70 lg:pt-8">
             Imágenes ilustrativas de la guía de marca de WARF. No corresponden a
             actos ni a personas concretas de la organización.
           </p>

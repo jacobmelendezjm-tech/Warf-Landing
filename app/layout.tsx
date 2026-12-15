@@ -3,6 +3,7 @@ import { Inter } from "next/font/google"
 
 import "./globals.css"
 import { CookieConsent } from "@/components/cookie-consent"
+import { MotionLayer } from "@/components/motion/motion-layer"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { cn } from "@/lib/utils"
@@ -59,6 +60,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <MotionLayer />
       </body>
     </html>
   )

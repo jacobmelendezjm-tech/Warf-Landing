@@ -41,7 +41,7 @@ export function Mission() {
             es un recurso, un decorado ni un espectáculo: es alguien con
             experiencias, necesidades y vínculos.
           </p>
-          <p>
+          <p data-words>
             Nos guía una idea:{" "}
             <strong className="font-bold text-cloud">
               la conciencia es una característica que emerge de la vida
@@ -56,7 +56,10 @@ export function Mission() {
           </p>
         </div>
 
-        <figure className="photo-frame col-span-4 aspect-[16/9] md:col-span-8 md:aspect-[21/8] lg:col-span-12">
+        <figure
+          data-expand
+          className="photo-frame col-span-4 aspect-[16/9] md:col-span-8 md:aspect-[21/8] lg:col-span-12"
+        >
           <Image
             src={lobo}
             alt="Primer plano de un lobo gris que mira de frente a la cámara, con luz suave de estudio."
@@ -67,11 +70,18 @@ export function Mission() {
           />
         </figure>
 
-        <ol className="col-span-4 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:col-span-8 md:grid-cols-3 lg:col-span-12">
+        <ol className="col-span-4 grid gap-4 md:col-span-8 md:grid-cols-3 lg:col-span-12">
           {pillars.map((p, i) => (
-            <li key={p.title} className="flex flex-col gap-3 bg-obsidian p-7">
-              <span className="text-sm font-bold text-cloud/60">0{i + 1}</span>
-              <h3 className="text-2xl">{p.title}</h3>
+            <li
+              key={p.title}
+              data-tilt="7"
+              className="tilt glass spotlight flex flex-col gap-3 rounded-xl p-7 md:p-8"
+            >
+              <span className="tilt-pop flex items-center gap-3 text-sm font-bold text-cloud/60">
+                <span className="h-px w-6 bg-signal" aria-hidden="true" />0
+                {i + 1}
+              </span>
+              <h3 className="tilt-pop text-2xl">{p.title}</h3>
               <p className="leading-relaxed text-cloud/80">{p.text}</p>
             </li>
           ))}

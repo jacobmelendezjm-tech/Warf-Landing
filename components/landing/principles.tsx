@@ -41,26 +41,39 @@ export function Principles() {
       aria-labelledby="principios-titulo"
       className="surface-light section-y"
     >
-      <div className="container-warf grid-warf">
-        <SectionHeading
-          id="principios-titulo"
-          tone="light"
-          eyebrow="Principios"
-          title="Cuatro ideas que guían cada cosa que hacemos."
-          lead="No son eslóganes. Son criterios concretos que puedes usar para juzgar si WARF cumple lo que promete."
-          className="col-span-4 md:col-span-8 lg:col-span-8"
-        />
+      <div className="container-warf grid-warf items-start">
+        <div className="col-span-4 md:col-span-8 lg:sticky lg:top-32 lg:col-span-5">
+          <SectionHeading
+            id="principios-titulo"
+            tone="light"
+            eyebrow="Principios"
+            title="Cuatro ideas que guían cada cosa que hacemos."
+            lead="No son eslóganes. Son criterios concretos que puedes usar para juzgar si WARF cumple lo que promete."
+          />
+        </div>
 
-        <ul className="col-span-4 grid gap-5 md:col-span-8 md:grid-cols-2 lg:col-span-12">
-          {principles.map(({ icon: Icon, title, text, example }) => (
+        <ul
+          data-stack
+          className="col-span-4 flex flex-col gap-5 md:col-span-8 lg:col-span-7 lg:gap-10"
+        >
+          {principles.map(({ icon: Icon, title, text, example }, i) => (
             <li
               key={title}
-              className="flex flex-col gap-4 rounded-xl border border-border bg-white p-7 md:p-8"
+              style={{ top: `${7.5 + i * 1.25}rem` }}
+              className="flex origin-top flex-col gap-4 rounded-2xl border border-border bg-white p-7 shadow-[0_30px_60px_-35px_rgb(23_23_23/0.35)] md:p-9 lg:sticky"
             >
-              <span className="flex size-12 items-center justify-center rounded-lg bg-obsidian text-cloud">
-                <Icon aria-hidden="true" className="size-6" />
-              </span>
-              <h3 className="text-2xl leading-tight">{title}</h3>
+              <div className="flex items-center justify-between">
+                <span className="neu flex size-14 items-center justify-center rounded-2xl text-obsidian">
+                  <Icon aria-hidden="true" className="size-6" />
+                </span>
+                {/* Número decorativo en CSS: no es contenido. */}
+                <span
+                  aria-hidden="true"
+                  data-num={String(i + 1).padStart(2, "0")}
+                  className="text-5xl leading-none font-black text-obsidian/10 tabular-nums before:content-[attr(data-num)]"
+                />
+              </div>
+              <h3 className="text-2xl leading-tight md:text-3xl">{title}</h3>
               <p className="text-lg leading-relaxed">{text}</p>
               <p className="border-l-2 border-signal pl-4 leading-relaxed text-obsidian/75">
                 <span className="font-bold text-obsidian">Por ejemplo: </span>

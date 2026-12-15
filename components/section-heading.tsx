@@ -18,16 +18,22 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      <span className="brand-bar" aria-hidden="true" />
-      <p
-        className={cn(
-          "eyebrow",
-          tone === "dark" ? "text-cloud/70" : "text-obsidian/70"
-        )}
+      <div className="flex items-center gap-4">
+        <span className="brand-bar" aria-hidden="true" />
+        <p
+          className={cn(
+            "eyebrow",
+            tone === "dark" ? "text-cloud/70" : "text-obsidian/70"
+          )}
+        >
+          {eyebrow}
+        </p>
+      </div>
+      <h2
+        id={id}
+        data-split
+        className="text-4xl leading-[1.02] md:text-5xl lg:text-6xl"
       >
-        {eyebrow}
-      </p>
-      <h2 id={id} className="text-4xl leading-[1.02] md:text-5xl lg:text-6xl">
         {title}
       </h2>
       {lead ? (
