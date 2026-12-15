@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 import { cn } from "@/lib/utils"
 import rata from "@/public/photos/rata.webp"
+import { useCalm } from "@/lib/motion"
 
 /**
  * Pieza 3D de la portada: el retrato de la rata se forma con miles de
@@ -20,12 +21,13 @@ export function HeroParticles({ className }: { className?: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = React.useState(false)
   const [loading3d, setLoading3d] = React.useState(false)
+  const calm = useCalm()
 
   React.useEffect(() => {
     const wrap = wrapRef.current
     const canvas = canvasRef.current
     if (!wrap || !canvas) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (calm !== false) return
     const probe = document.createElement("canvas")
     if (!probe.getContext("webgl2") && !probe.getContext("webgl")) return
 
@@ -279,8 +281,11 @@ export function HeroParticles({ className }: { className?: string }) {
       cancelAnimationFrame(loadingFrame)
       disposed = true
       cleanup()
+      // En calma vuelve la foto.
+      setReady(false)
+      setLoading3d(false)
     }
-  }, [])
+  }, [calm])
 
   return (
     <div ref={wrapRef} className={cn("relative", className)}>

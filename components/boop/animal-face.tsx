@@ -4,6 +4,7 @@ import * as React from "react"
 import type { BoopFace as BoopFaceElement } from "boopface"
 // Solo tipos: añade <boop-face> a JSX. No empaqueta nada.
 import type {} from "boopface/react"
+import { useCalm } from "@/lib/motion"
 
 /**
  * Avatares boopface con pieles de animal (serie "pets" del catálogo).
@@ -49,6 +50,7 @@ export const AnimalFace = React.forwardRef<BoopFaceElement | null, Props>(
     const a = ANIMALS[kind]
     const el = React.useRef<BoopFaceElement>(null)
     const [ready, setReady] = React.useState(false)
+    const calm = useCalm()
 
     // Los métodos (play, startWaiting…) solo existen una vez definido el tag.
     React.useImperativeHandle(ref, () => (ready ? el.current : null) as BoopFaceElement, [ready])
@@ -64,12 +66,12 @@ export const AnimalFace = React.forwardRef<BoopFaceElement | null, Props>(
         skin: String(a.skin),
         "head-shape": a.headShape,
         antenna: "false",
-        motion: "auto",
+        motion: calm ? "reduce" : "full",
         "auto-sleep": "0",
       }
       for (const [k, v] of Object.entries(attrs))
         if (node.getAttribute(k) !== v) node.setAttribute(k, v)
-    }, [size, a.skin, a.headShape])
+    }, [size, a.skin, a.headShape, calm])
 
     React.useEffect(() => {
       let alive = true

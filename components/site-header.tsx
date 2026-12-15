@@ -7,6 +7,7 @@ import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { buttonVariants } from "@/components/ui/button"
 import { navLinks } from "@/lib/site"
+import { MotionToggle } from "@/components/motion/motion-toggle"
 import { cn } from "@/lib/utils"
 
 export function SiteHeader() {
@@ -111,7 +112,8 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 sm:gap-5">
+          <MotionToggle />
           <Link
             href="/#inscripcion"
             data-magnetic

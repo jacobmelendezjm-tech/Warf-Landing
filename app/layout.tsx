@@ -6,6 +6,7 @@ import { CookieConsent } from "@/components/cookie-consent"
 import { MotionLayer } from "@/components/motion/motion-layer"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { motionBootScript } from "@/lib/motion-boot"
 import { cn } from "@/lib/utils"
 
 // Inter: 300 lectura · 700 subtítulos y CTA · 900 titulares (Brand Guidelines, pág. 4).
@@ -51,7 +52,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={cn("dark", inter.variable)}>
+    <html
+      lang="es"
+      className={cn("dark", inter.variable)}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Fija la preferencia de movimiento antes de pintar (ver lib/motion). */}
+        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
+      </head>
       <body className="flex min-h-svh flex-col">
         {/* Primero en el DOM: el aviso de cookies es lo primero que alcanza el teclado. */}
         <CookieConsent />

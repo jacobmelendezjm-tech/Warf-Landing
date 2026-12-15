@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { isCalm } from "@/lib/motion"
 
 /**
  * Película de marca (renderizada con HyperFrames, 20 s, sin audio).
@@ -25,9 +26,7 @@ export function FilmDialog({ className }: { className?: string }) {
     <Dialog
       onOpenChange={(open) => {
         if (open)
-          setAutoPlay(
-            !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          )
+          setAutoPlay(!isCalm())
       }}
     >
       <DialogTrigger

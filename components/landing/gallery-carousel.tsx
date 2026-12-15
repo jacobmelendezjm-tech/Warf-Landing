@@ -11,6 +11,7 @@ import {
 
 import { SmartImage } from "@/components/ui/smart-image"
 import { cn } from "@/lib/utils"
+import { useCalm } from "@/lib/motion"
 
 export type Slide = { src: StaticImageData; alt: string; position?: string }
 
@@ -36,19 +37,11 @@ export function GalleryCarousel({
   const [index, setIndex] = React.useState(0)
   const [playing, setPlaying] = React.useState(true)
   const [hold, setHold] = React.useState(false)
-  const [reduced, setReduced] = React.useState(false)
+  const reduced = useCalm() !== false
   const [drag, setDrag] = React.useState(0)
   const [dragging, setDragging] = React.useState(false)
   const start = React.useRef<{ x: number; id: number } | null>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
-
-  React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const sync = () => setReduced(mq.matches)
-    sync()
-    mq.addEventListener("change", sync)
-    return () => mq.removeEventListener("change", sync)
-  }, [])
 
   const go = React.useCallback(
     (to: number) => setIndex(((to % n) + n) % n),

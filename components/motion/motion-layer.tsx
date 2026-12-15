@@ -8,14 +8,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 import Lenis from "lenis"
 
+import { useCalm } from "@/lib/motion"
+
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 
 /**
  * Capa de movimiento de la landing.
  *
  * Las secciones son componentes de servidor y solo declaran atributos
- * `data-*`; aquí se les da vida. Sin JavaScript, o con «reducir movimiento»,
- * no se aplica nada: el contenido se ve completo y estático.
+ * `data-*`; aquí se les da vida. Sin JavaScript, o en calma (interruptor de
+ * la cabecera o «reducir movimiento» del sistema), no se aplica nada: el contenido se ve completo y estático.
  *
  *   data-split[="load"]   titular que aparece línea a línea (al entrar / al cargar)
  *   data-enter            hijos de la portada que entran una vez al cargar
@@ -33,10 +35,12 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
  */
 export function MotionLayer() {
   const pathname = usePathname()
+  // null hasta hidratar; true = calma (interruptor o sistema).
+  const calm = useCalm()
 
   // Scroll suave con Lenis, sincronizado con el reloj de GSAP.
   React.useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (calm !== false) return
     const lenis = new Lenis({
       lerp: 0.1,
       anchors: { offset: -88 },
@@ -50,7 +54,7 @@ export function MotionLayer() {
       gsap.ticker.remove(tick)
       lenis.destroy()
     }
-  }, [])
+  }, [calm])
 
   useGSAP(
     () => {
@@ -58,16 +62,12 @@ export function MotionLayer() {
 
       mm.add(
         {
-          motion: "(prefers-reduced-motion: no-preference)",
           desktop: "(min-width: 1024px)",
           fine: "(hover: hover) and (pointer: fine)",
         },
         (ctx) => {
-          const { motion, desktop, fine } = ctx.conditions as Record<
-            string,
-            boolean
-          >
-          if (!motion) return
+          const { desktop, fine } = ctx.conditions as Record<string, boolean>
+          if (calm !== false) return
           const cleanups: Array<() => void> = []
           const q = <T extends Element = HTMLElement>(sel: string) =>
             gsap.utils.toArray<T>(sel)
@@ -339,7 +339,7 @@ export function MotionLayer() {
         mm.revert()
       }
     },
-    { dependencies: [pathname], revertOnUpdate: true }
+    { dependencies: [pathname, calm], revertOnUpdate: true }
   )
 
   return <div aria-hidden="true" className="grain" />

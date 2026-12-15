@@ -108,6 +108,7 @@ function PhotoScene({
       }}
     >
       <Img
+        alt=""
         src={img}
         style={{
           position: "absolute",

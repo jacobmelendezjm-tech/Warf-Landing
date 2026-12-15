@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { AnimalFace, type AnimalHandle, type AnimalKind } from "./animal-face"
+import { isCalm } from "@/lib/motion"
 
 const PACK: AnimalKind[] = ["gato", "husky", "atigrado", "dalmata"]
 const GREETINGS = ["love", "wink", "bounce", "affirm"] as const
@@ -16,8 +17,7 @@ export function AnimalPack({ className }: { className?: string }) {
 
   function greet(i: number) {
     const el = refs.current[i]
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return
+    if (!el || isCalm()) return
     void el.play(GREETINGS[i % GREETINGS.length])
   }
 

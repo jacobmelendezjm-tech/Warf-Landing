@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
+import { isCalm } from "@/lib/motion"
 
 /**
  * El correo de ejemplo «llega»: al entrar en pantalla se ve primero como
@@ -18,7 +19,7 @@ export function InboxReveal({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (isCalm()) return
     let timer = 0
     let first = true
     const io = new IntersectionObserver(

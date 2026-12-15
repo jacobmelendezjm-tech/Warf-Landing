@@ -7,6 +7,7 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 import { MANIFESTO, Manifesto } from "@/remotion/manifesto"
+import { useCalm } from "@/lib/motion"
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -22,14 +23,8 @@ export default function ManifestoPlayer() {
   const playerRef = React.useRef<PlayerRef>(null)
   const pinRef = React.useRef<HTMLDivElement>(null)
   const [pointer, setPointer] = React.useState({ x: 0, y: 0 })
-  const [reduced, setReduced] = React.useState<boolean | null>(null)
-
-  React.useEffect(() => {
-    const id = requestAnimationFrame(() =>
-      setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-    )
-    return () => cancelAnimationFrame(id)
-  }, [])
+  // null hasta hidratar; true = calma (interruptor o sistema).
+  const reduced = useCalm()
 
   useGSAP(
     () => {
@@ -62,7 +57,7 @@ export default function ManifestoPlayer() {
       ScrollTrigger.refresh()
       return () => mm.revert()
     },
-    { dependencies: [reduced] }
+    { dependencies: [reduced], revertOnUpdate: true }
   )
 
   // Paralaje con el cursor (solo ratón), suavizado a un fotograma.

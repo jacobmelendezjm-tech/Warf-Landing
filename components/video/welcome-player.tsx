@@ -4,6 +4,7 @@ import * as React from "react"
 import { Player } from "@remotion/player"
 
 import { WELCOME, Welcome, type WelcomeProps } from "@/remotion/welcome"
+import { isCalm } from "@/lib/motion"
 
 /**
  * Vídeo de bienvenida tras el alta (Remotion Player). Se reproduce una vez,
@@ -11,9 +12,7 @@ import { WELCOME, Welcome, type WelcomeProps } from "@/remotion/welcome"
  * el aviso de texto. Con «reducir movimiento» se muestra el último fotograma.
  */
 export default function WelcomePlayer({ variant }: WelcomeProps) {
-  const [reduced] = React.useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
+  const [reduced] = React.useState(() => isCalm())
   const inputProps = React.useMemo(() => ({ variant }), [variant])
 
   return (
