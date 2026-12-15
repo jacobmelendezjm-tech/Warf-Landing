@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import {
   AlertCircleIcon,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react"
 
 import { subscribe, type SignupState } from "@/app/actions"
+import { AnimalFace, type AnimalHandle } from "@/components/boop/animal-face"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -28,6 +30,20 @@ import { validateConsent, validateEmail } from "@/lib/validation"
 
 const initialState: SignupState = { status: "idle" }
 
+// Vídeo de bienvenida (Remotion): solo en el cliente y solo tras el alta.
+const WelcomePlayer = dynamic(
+  () => import("@/components/video/welcome-player"),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="skeleton aspect-video w-full rounded-xl"
+      />
+    ),
+  }
+)
+
 export function SignupForm() {
   const [state, formAction, pending] = React.useActionState(
     subscribe,
@@ -43,6 +59,12 @@ export function SignupForm() {
   const statusRef = React.useRef<HTMLDivElement>(null)
   const emailRef = React.useRef<HTMLInputElement>(null)
   const consentRef = React.useRef<HTMLButtonElement>(null)
+  // Gato acompañante (boopface): reacciona a lo que pasa en el formulario.
+  const petRef = React.useRef<AnimalHandle>(null)
+  const pet = React.useCallback((fn: (el: AnimalHandle) => unknown) => {
+    const el = petRef.current
+    if (el && typeof el.play === "function") void fn(el)
+  }, [])
 
   // Al llegar una respuesta nueva del servidor, sincroniza el formulario
   // (patrón de React para ajustar estado durante el render, sin efectos).
@@ -57,6 +79,17 @@ export function SignupForm() {
       setTouched(false)
     }
   }
+
+  // Espera mientras se envía; celebra o lamenta la respuesta.
+  React.useEffect(() => {
+    if (pending) pet((el) => el.startWaiting())
+    else pet((el) => el.stopWaiting())
+  }, [pending, pet])
+  React.useEffect(() => {
+    if (state.status === "success") pet((el) => el.play("love"))
+    else if (state.status === "exists") pet((el) => el.play("wink"))
+    else if (state.status === "error") pet((el) => el.play("failure"))
+  }, [state, pet])
 
   // Mueve el foco al mensaje relevante (solo DOM, sin estado).
   React.useEffect(() => {
@@ -80,6 +113,7 @@ export function SignupForm() {
     const next = validateAll()
     if (next.email || next.consent) {
       e.preventDefault()
+      pet((el) => el.play("shake"))
       if (next.email) emailRef.current?.focus()
       else consentRef.current?.focus()
     }
@@ -89,6 +123,12 @@ export function SignupForm() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Se asoma por el borde superior de la tarjeta (que es relative). */}
+      <div className="pointer-events-auto absolute -top-11 right-6 sm:right-10">
+        <div className="neu-d-sm grid size-[5.5rem] place-items-center rounded-full bg-obsidian">
+          <AnimalFace ref={petRef} kind="gato" size={80} />
+        </div>
+      </div>
       {/* Mensajes de estado anunciados a lectores de pantalla. */}
       <div
         ref={statusRef}
@@ -97,22 +137,27 @@ export function SignupForm() {
         className="outline-none"
       >
         {done ? (
-          <Alert className="animate-in border-cloud/30 bg-cloud/5 duration-700 zoom-in-95 fade-in slide-in-from-bottom-2">
-            <CheckCircle2Icon aria-hidden="true" className="text-cloud" />
-            <AlertTitle className="text-base font-bold text-cloud">
-              {state.status === "success"
-                ? "Inscripción completada"
-                : "Este correo ya está inscrito"}
-            </AlertTitle>
-            <AlertDescription className="text-cloud/85">
-              <p>{state.message}</p>
-              <p>
-                Puedes darte de baja en cualquier momento desde{" "}
-                <Link href="/baja">esta página</Link> o con el enlace de cada
-                correo.
-              </p>
-            </AlertDescription>
-          </Alert>
+          <div className="flex flex-col gap-4">
+            <WelcomePlayer
+              variant={state.status === "success" ? "success" : "exists"}
+            />
+            <Alert className="animate-in border-cloud/30 bg-cloud/5 duration-700 zoom-in-95 fade-in slide-in-from-bottom-2">
+              <CheckCircle2Icon aria-hidden="true" className="text-cloud" />
+              <AlertTitle className="text-base font-bold text-cloud">
+                {state.status === "success"
+                  ? "Inscripción completada"
+                  : "Este correo ya está inscrito"}
+              </AlertTitle>
+              <AlertDescription className="text-cloud/85">
+                <p>{state.message}</p>
+                <p>
+                  Puedes darte de baja en cualquier momento desde{" "}
+                  <Link href="/baja">esta página</Link> o con el enlace de cada
+                  correo.
+                </p>
+              </AlertDescription>
+            </Alert>
+          </div>
         ) : null}
         {state.status === "error" && !state.fieldErrors ? (
           <Alert variant="destructive">
@@ -158,7 +203,9 @@ export function SignupForm() {
                     email: validateEmail(e.target.value) ?? undefined,
                   }))
               }}
+              onFocus={() => pet((el) => el.input(true))}
               onBlur={() => {
+                pet((el) => el.input(false))
                 if (email)
                   setErrors((p) => ({
                     ...p,
@@ -243,6 +290,7 @@ export function SignupForm() {
               checked={consent}
               onCheckedChange={(v) => {
                 setConsent(Boolean(v))
+                if (v) pet((el) => el.play("affirm"))
                 if (touched)
                   setErrors((p) => ({
                     ...p,
@@ -251,7 +299,7 @@ export function SignupForm() {
               }}
               aria-invalid={Boolean(errors.consent)}
               aria-describedby={errors.consent ? "consent-error" : undefined}
-              className="mt-0.5 size-5 rounded-md border-input bg-white/5"
+              className="neu-d-inset mt-0.5 size-6 rounded-lg border-input"
             />
             <FieldContent>
               <FieldLabel
@@ -304,7 +352,11 @@ export function SignupForm() {
             >
               {pending ? (
                 <>
-                  <Spinner data-icon="inline-start" />
+                  <Spinner
+                    data-icon="inline-start"
+                    label="Enviando"
+                    className="size-5"
+                  />
                   Enviando…
                 </>
               ) : (

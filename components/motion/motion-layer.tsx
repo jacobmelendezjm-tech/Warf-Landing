@@ -136,7 +136,9 @@ export function MotionLayer() {
 
           /* Foto que se abre a todo el ancho. */
           q("[data-expand]").forEach((el) => {
-            const img = el.querySelector("img")
+            // data-expand="clip": solo recorta el marco (p. ej. un vídeo).
+            const img =
+              el.dataset.expand === "clip" ? null : el.querySelector("img")
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: el,

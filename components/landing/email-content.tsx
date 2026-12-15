@@ -6,6 +6,7 @@ import {
   MessageCircleIcon,
 } from "lucide-react"
 
+import { InboxReveal } from "@/components/landing/inbox-reveal"
 import { Logo } from "@/components/logo"
 import { SectionHeading } from "@/components/section-heading"
 
@@ -38,7 +39,7 @@ export function EmailContent() {
     <section
       id="correo"
       aria-labelledby="correo-titulo"
-      className="surface-light section-y"
+      className="surface-light section-y overflow-hidden"
     >
       <div className="container-warf grid-warf items-start">
         <div className="col-span-4 flex flex-col gap-10 md:col-span-8 lg:col-span-6">
@@ -101,30 +102,32 @@ export function EmailContent() {
                 ratas
               </p>
             </div>
-            <div className="flex flex-col gap-5 p-6 md:p-8">
-              <div className="w-fit p-1">
-                <Logo variant="black" width={136} />
+            <InboxReveal>
+              <div className="flex flex-col gap-5 p-6 md:p-8">
+                <div className="w-fit p-1">
+                  <Logo variant="black" width={136} />
+                </div>
+                <p className="text-2xl leading-tight font-black">
+                  Por qué juegan las ratas.
+                </p>
+                <p className="leading-relaxed text-obsidian/80">
+                  Este mes te contamos qué observan los equipos de investigación
+                  cuando las ratas juegan entre ellas y qué nos dice eso sobre
+                  su manera de sentir. Con enlaces a cada estudio citado.
+                </p>
+                <span className="w-fit rounded-lg bg-obsidian px-5 py-3 text-sm font-bold text-cloud">
+                  Leer el artículo
+                </span>
+                <div className="border-t border-border pt-4 text-xs leading-relaxed text-obsidian/70">
+                  Recibes este correo porque te inscribiste en la comunidad de
+                  WARF. ¿Ya no quieres recibirlo?{" "}
+                  <span className="font-bold underline underline-offset-2">
+                    Darte de baja
+                  </span>{" "}
+                  es gratis y se hace en un clic.
+                </div>
               </div>
-              <p className="text-2xl leading-tight font-black">
-                Por qué juegan las ratas.
-              </p>
-              <p className="leading-relaxed text-obsidian/80">
-                Este mes te contamos qué observan los equipos de investigación
-                cuando las ratas juegan entre ellas y qué nos dice eso sobre su
-                manera de sentir. Con enlaces a cada estudio citado.
-              </p>
-              <span className="w-fit rounded-lg bg-obsidian px-5 py-3 text-sm font-bold text-cloud">
-                Leer el artículo
-              </span>
-              <div className="border-t border-border pt-4 text-xs leading-relaxed text-obsidian/70">
-                Recibes este correo porque te inscribiste en la comunidad de
-                WARF. ¿Ya no quieres recibirlo?{" "}
-                <span className="font-bold underline underline-offset-2">
-                  Darte de baja
-                </span>{" "}
-                es gratis y se hace en un clic.
-              </div>
-            </div>
+            </InboxReveal>
           </div>
           <figcaption className="mt-8 text-sm text-obsidian/70">
             Ejemplo orientativo de un correo de WARF.

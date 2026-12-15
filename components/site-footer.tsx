@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { AnimalPack } from "@/components/boop/animal-pack"
 import { CookieSettingsButton } from "@/components/cookie-consent"
 import { Logo } from "@/components/logo"
 import { Separator } from "@/components/ui/separator"
@@ -17,6 +18,7 @@ export function SiteFooter() {
           Todo ser que siente{" "}
           <span className="text-cloud/35">merece respeto.</span>
         </p>
+        <AnimalPack className="-mt-4" />
         <div className="grid-warf">
           <div className="col-span-4 flex flex-col gap-5 md:col-span-8 lg:col-span-5">
             <div className="w-fit p-1">

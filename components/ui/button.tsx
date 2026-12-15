@@ -8,10 +8,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-[#b91c1c]",
-        cloud: "border-transparent bg-cloud text-obsidian hover:bg-white",
+          "border-transparent bg-primary text-primary-foreground shadow-[6px_6px_16px_rgb(0_0_0/0.5),-4px_-4px_12px_rgb(255_255_255/0.035),0_10px_30px_-12px_rgb(220_38_38/0.55),inset_0_1px_0_rgb(255_255_255/0.2)] hover:bg-[#c42020] active:shadow-[inset_4px_4px_10px_rgb(0_0_0/0.35),inset_-2px_-2px_6px_rgb(255_255_255/0.08)]",
+        cloud:
+          "border-transparent bg-cloud text-obsidian shadow-[5px_5px_14px_rgb(0_0_0/0.45),-3px_-3px_10px_rgb(255_255_255/0.04),inset_0_-2px_0_rgb(23_23_23/0.08)] hover:bg-white active:shadow-[inset_3px_3px_8px_rgb(23_23_23/0.2),inset_-2px_-2px_6px_rgb(255_255_255/0.9)]",
         outline:
-          "border-foreground/70 bg-transparent text-foreground hover:bg-foreground/10 aria-expanded:bg-foreground/10",
+          "border-foreground/40 bg-[linear-gradient(145deg,#1c1c1c,#141414)] text-foreground shadow-[6px_6px_14px_rgb(0_0_0/0.5),-4px_-4px_12px_rgb(255_255_255/0.035)] hover:border-foreground/70 active:shadow-[inset_4px_4px_10px_rgb(0_0_0/0.6),inset_-3px_-3px_8px_rgb(255_255_255/0.035)] aria-expanded:bg-foreground/10",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

@@ -1,5 +1,6 @@
 import { BookOpenCheckIcon, EyeIcon, SproutIcon, UsersIcon } from "lucide-react"
 
+import { SnapDots } from "@/components/landing/snap-dots"
 import { SectionHeading } from "@/components/section-heading"
 
 const principles = [
@@ -52,36 +53,48 @@ export function Principles() {
           />
         </div>
 
-        <ul
-          data-stack
-          className="col-span-4 flex flex-col gap-5 md:col-span-8 lg:col-span-7 lg:gap-10"
-        >
-          {principles.map(({ icon: Icon, title, text, example }, i) => (
-            <li
-              key={title}
-              style={{ top: `${7.5 + i * 1.25}rem` }}
-              className="flex origin-top flex-col gap-4 rounded-2xl border border-border bg-white p-7 shadow-[0_30px_60px_-35px_rgb(23_23_23/0.35)] md:p-9 lg:sticky"
-            >
-              <div className="flex items-center justify-between">
-                <span className="neu flex size-14 items-center justify-center rounded-2xl text-obsidian">
-                  <Icon aria-hidden="true" className="size-6" />
-                </span>
-                {/* Número decorativo en CSS: no es contenido. */}
-                <span
-                  aria-hidden="true"
-                  data-num={String(i + 1).padStart(2, "0")}
-                  className="text-5xl leading-none font-black text-obsidian/10 tabular-nums before:content-[attr(data-num)]"
-                />
-              </div>
-              <h3 className="text-2xl leading-tight md:text-3xl">{title}</h3>
-              <p className="text-lg leading-relaxed">{text}</p>
-              <p className="border-l-2 border-signal pl-4 leading-relaxed text-obsidian/75">
-                <span className="font-bold text-obsidian">Por ejemplo: </span>
-                {example}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="col-span-4 flex flex-col gap-6 md:col-span-8 lg:col-span-7">
+          {/* Móvil y tableta: carrusel deslizable. Escritorio: tarjetas apiladas. */}
+          <ul
+            id="principios-lista"
+            data-stack
+            tabIndex={0}
+            aria-label="Principios de WARF, desliza para ver más"
+            className="relative -mx-5 flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto scroll-smooth px-5 pt-2 pb-8 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-10 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {principles.map(({ icon: Icon, title, text, example }, i) => (
+              <li
+                key={title}
+                style={{ top: `${7.5 + i * 1.25}rem` }}
+                className="flex w-[85%] shrink-0 origin-top snap-center flex-col gap-4 rounded-2xl border border-white/70 bg-cloud p-7 shadow-[10px_10px_24px_rgb(23_23_23/0.14),-10px_-10px_24px_rgb(255_255_255/0.95)] sm:w-[70%] md:p-9 lg:sticky lg:w-auto"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="neu flex size-14 items-center justify-center rounded-2xl text-obsidian">
+                    <Icon aria-hidden="true" className="size-6" />
+                  </span>
+                  {/* Número decorativo en CSS: no es contenido. */}
+                  <span
+                    aria-hidden="true"
+                    data-num={String(i + 1).padStart(2, "0")}
+                    className="text-5xl leading-none font-black text-obsidian/10 tabular-nums before:content-[attr(data-num)]"
+                  />
+                </div>
+                <h3 className="text-2xl leading-tight md:text-3xl">{title}</h3>
+                <p className="text-lg leading-relaxed">{text}</p>
+                <p className="border-l-2 border-signal pl-4 leading-relaxed text-obsidian/75">
+                  <span className="font-bold text-obsidian">Por ejemplo: </span>
+                  {example}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <SnapDots
+            targetId="principios-lista"
+            count={principles.length}
+            label="Principio"
+            className="lg:hidden"
+          />
+        </div>
       </div>
     </section>
   )

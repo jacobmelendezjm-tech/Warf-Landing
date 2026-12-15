@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
+import { SmartImage } from "@/components/ui/smart-image"
+import { Spinner } from "@/components/ui/spinner"
 
 import { cn } from "@/lib/utils"
 import rata from "@/public/photos/rata.webp"
@@ -18,6 +19,7 @@ export function HeroParticles({ className }: { className?: string }) {
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = React.useState(false)
+  const [loading3d, setLoading3d] = React.useState(false)
 
   React.useEffect(() => {
     const wrap = wrapRef.current
@@ -29,6 +31,7 @@ export function HeroParticles({ className }: { className?: string }) {
 
     let disposed = false
     let cleanup = () => {}
+    const loadingFrame = requestAnimationFrame(() => setLoading3d(true))
 
     ;(async () => {
       const THREE = await import("three")
@@ -255,6 +258,7 @@ export function HeroParticles({ className }: { className?: string }) {
       }
       render()
       setReady(true)
+      setLoading3d(false)
 
       cleanup = () => {
         cancelAnimationFrame(raf)
@@ -268,9 +272,11 @@ export function HeroParticles({ className }: { className?: string }) {
       }
     })().catch(() => {
       // Sin WebGL o sin imagen: se queda la foto.
+      setLoading3d(false)
     })
 
     return () => {
+      cancelAnimationFrame(loadingFrame)
       disposed = true
       cleanup()
     }
@@ -282,18 +288,26 @@ export function HeroParticles({ className }: { className?: string }) {
         aria-hidden="true"
         className="halo-signal pointer-events-none absolute -inset-[15%]"
       />
-      <Image
+      <SmartImage
         src={rata}
         alt="Retrato de estudio de una rata parda con la mirada alzada, sobre un fondo oscuro."
         fill
         priority
         sizes="(min-width: 1024px) 42vw, (min-width: 768px) 75vw, 100vw"
-        placeholder="blur"
         className={cn(
           "rounded-xl object-cover object-[60%_50%] transition-opacity duration-[1200ms] ease-out",
           ready && "opacity-0"
         )}
       />
+      {loading3d ? (
+        <div className="neu-d-sm absolute bottom-4 left-4 z-10 flex items-center gap-2.5 rounded-full px-4 py-2 text-sm font-bold text-cloud/90">
+          <Spinner
+            label="Preparando la vista 3D"
+            className="size-4 text-signal"
+          />
+          <span aria-hidden="true">Preparando vista 3D</span>
+        </div>
+      ) : null}
       <canvas
         ref={canvasRef}
         aria-hidden="true"

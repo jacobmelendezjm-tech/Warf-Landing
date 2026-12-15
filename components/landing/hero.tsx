@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react"
 
 import { HeroParticles } from "@/components/landing/hero-particles"
+import { FilmDialog } from "@/components/video/film-dialog"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -57,10 +58,7 @@ export function Hero() {
             <Link
               href="#inscripcion"
               data-magnetic
-              className={cn(
-                buttonVariants({ size: "xl" }),
-                "shadow-[0_10px_40px_-10px_rgb(220_38_38/0.6)]"
-              )}
+              className={buttonVariants({ size: "xl" })}
             >
               Unirme a WARF
               <ArrowRightIcon
@@ -82,6 +80,7 @@ export function Hero() {
               />
             </Link>
           </div>
+          <FilmDialog className="-mt-1 self-start" />
         </div>
 
         <div className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-8">
@@ -92,7 +91,7 @@ export function Hero() {
           {facts.map((f) => (
             <div
               key={f.value}
-              className="glass spotlight flex items-baseline gap-3 rounded-xl px-6 py-5"
+              className="neu-d spotlight flex items-baseline gap-3 rounded-2xl px-6 py-5"
             >
               <dt className="sr-only">{f.label}</dt>
               <dd className="flex items-baseline gap-3">

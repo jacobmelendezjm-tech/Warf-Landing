@@ -1,9 +1,11 @@
-import Image from "next/image"
-
+import { GalleryCarousel } from "@/components/landing/gallery-carousel"
 import { SectionHeading } from "@/components/section-heading"
+import ciervo from "@/public/photos/ciervo.webp"
 import comunidad from "@/public/photos/comunidad.webp"
+import lobo from "@/public/photos/lobo.webp"
 import pancarta from "@/public/photos/pancarta.webp"
 import parche from "@/public/photos/parche.webp"
+import rata from "@/public/photos/rata.webp"
 
 const steps = [
   {
@@ -60,7 +62,7 @@ export function Community() {
             >
               <span
                 aria-hidden="true"
-                className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-obsidian text-sm font-bold text-cloud/70 tabular-nums transition-all duration-500 group-[.is-active]/step:border-signal group-[.is-active]/step:text-cloud group-[.is-active]/step:shadow-[0_0_0_6px_rgb(220_38_38/0.15)]"
+                className="neu-d-sm relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border border-transparent text-sm font-bold text-cloud/70 tabular-nums transition-all duration-500 group-[.is-active]/step:border-signal group-[.is-active]/step:text-cloud group-[.is-active]/step:shadow-[0_0_0_6px_rgb(220_38_38/0.15)]"
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -72,53 +74,38 @@ export function Community() {
           ))}
         </ol>
 
-        <div className="col-span-4 grid grid-cols-2 gap-4 md:col-span-8 lg:col-span-6">
-          <figure className="photo-frame photo-zoom col-span-2 aspect-[23/10]">
-            <div
-              data-parallax="0.18"
-              className="absolute inset-x-0 -inset-y-[12%]"
-            >
-              <Image
-                src={comunidad}
-                alt="Tres personas sonrientes con ropa de WARF posan juntas al aire libre bajo un cielo nublado."
-                fill
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover"
-                placeholder="blur"
-              />
-            </div>
-          </figure>
-          <figure className="photo-frame photo-zoom aspect-[4/3] lg:translate-y-8">
-            <div
-              data-parallax="0.3"
-              className="absolute inset-x-0 -inset-y-[15%]"
-            >
-              <Image
-                src={parche}
-                alt="Unas manos sostienen una prenda negra con el parche bordado de WARF."
-                fill
-                sizes="(min-width: 1024px) 22vw, 50vw"
-                className="object-cover"
-                placeholder="blur"
-              />
-            </div>
-          </figure>
-          <figure className="photo-frame photo-zoom aspect-[4/3]">
-            <div
-              data-parallax="0.12"
-              className="absolute inset-x-0 -inset-y-[10%]"
-            >
-              <Image
-                src={pancarta}
-                alt="Una pancarta de cartón escrita a mano con el mensaje «Animals have rights»."
-                fill
-                sizes="(min-width: 1024px) 22vw, 50vw"
-                className="object-cover"
-                placeholder="blur"
-              />
-            </div>
-          </figure>
-          <p className="col-span-2 text-sm leading-relaxed text-cloud/70 lg:pt-8">
+        <div className="col-span-4 flex flex-col gap-4 md:col-span-8 lg:col-span-6">
+          <GalleryCarousel
+            label="Galería de WARF"
+            slides={[
+              {
+                src: comunidad,
+                alt: "Tres personas sonrientes con ropa de WARF posan juntas al aire libre bajo un cielo nublado.",
+              },
+              {
+                src: lobo,
+                alt: "Primer plano de un lobo gris que mira de frente a la cámara, con luz suave de estudio.",
+                position: "object-[50%_35%]",
+              },
+              {
+                src: parche,
+                alt: "Unas manos sostienen una prenda negra con el parche bordado de WARF.",
+              },
+              {
+                src: rata,
+                alt: "Retrato de estudio de una rata parda con la mirada alzada, sobre un fondo oscuro.",
+              },
+              {
+                src: pancarta,
+                alt: "Una pancarta de cartón escrita a mano con el mensaje «Animals have rights».",
+              },
+              {
+                src: ciervo,
+                alt: "Un ciervo con astas levanta la cabeza con calma, en un entorno natural en penumbra.",
+              },
+            ]}
+          />
+          <p className="text-sm leading-relaxed text-cloud/70">
             Imágenes ilustrativas de la guía de marca de WARF. No corresponden a
             actos ni a personas concretas de la organización.
           </p>

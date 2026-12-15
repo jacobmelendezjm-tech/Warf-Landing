@@ -196,6 +196,71 @@
       inset -2px -2px 6px rgb(255 255 255 / 0.04);
   }
 
+  /* Neomorfismo oscuro: superficie Obsidian en relieve. El contenido
+     conserva su color; el relieve solo dibuja la forma. */
+  .neu-d {
+    background: linear-gradient(145deg, #1b1b1b, #141414);
+    box-shadow:
+      7px 7px 16px rgb(0 0 0 / 0.55),
+      -6px -6px 14px rgb(255 255 255 / 0.035),
+      inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+  .neu-d-sm {
+    background: linear-gradient(145deg, #1c1c1c, #141414);
+    box-shadow:
+      4px 4px 9px rgb(0 0 0 / 0.55),
+      -3px -3px 8px rgb(255 255 255 / 0.04);
+  }
+  .neu-d-inset {
+    background: #151515;
+    box-shadow:
+      inset 4px 4px 10px rgb(0 0 0 / 0.6),
+      inset -3px -3px 8px rgb(255 255 255 / 0.035);
+  }
+  /* Pulsado: el relieve se hunde al hacer clic. */
+  .neu-press {
+    transition:
+      box-shadow 0.25s ease,
+      transform 0.25s ease;
+  }
+  .neu-press:active {
+    box-shadow:
+      inset 4px 4px 10px rgb(0 0 0 / 0.6),
+      inset -3px -3px 8px rgb(255 255 255 / 0.035);
+    transform: scale(0.98);
+  }
+
+  /* Skeleton con brillo que recorre la forma. */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: #1e1e1e;
+  }
+  .skeleton::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(245 245 245 / 0.06),
+      transparent
+    );
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+  .skeleton-light {
+    background: #ececec;
+  }
+  .skeleton-light::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.85),
+      transparent
+    );
+  }
+
   /* Brillo que sigue al cursor (--mx/--my los fija la capa de movimiento). */
   .spotlight {
     position: relative;
@@ -301,9 +366,14 @@
   100% { background-position: 0 0; }
 }
 
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
 /* Movimiento reducido: sin grano animado ni inclinación. */
 @media (prefers-reduced-motion: reduce) {
   .grain { animation: none; }
+  .skeleton::before { animation: none; }
   .tilt { transform: none !important; }
 }
 

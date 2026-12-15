@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #171717; overflow: hidden; font-family: Inter, sans-serif; }
+    #lobo-frame { position: absolute; inset: 0; overflow: hidden; }
+    #lobo-photo { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; object-position: 50% 35%; }
+    #lobo-veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,23,23,0.94) 0%, rgba(23,23,23,0.6) 42%, rgba(23,23,23,0.05) 100%); }
+    #lobo-copy { position: absolute; left: 160px; top: 0; bottom: 0; width: 1200px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    #lobo-eyebrow { display: flex; align-items: center; gap: 24px; margin-bottom: 26px; color: rgba(245,245,245,0.75); font-size: 30px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    #lobo-bar { width: 80px; height: 10px; background: #dc2626; transform-origin: left center; }
+    .lobo-mask { overflow: hidden; padding-bottom: 8px; }
+    #lobo-l1 { color: #f5f5f5; font-size: 124px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.02; }
+    #lobo-l2 { color: #f5f5f5; font-size: 74px; font-weight: 300; letter-spacing: -0.01em; line-height: 1.1; }
+  </style>
+  <div id="root" data-composition-id="lobo" data-width="1920" data-height="1080">
+    <div id="lobo-frame" class="clip" data-start="0" data-duration="4.5" data-track-index="0"><img id="lobo-photo" src="assets/lobo.webp" alt="" /></div>
+    <div id="lobo-veil" class="clip" data-start="0" data-duration="4.5" data-track-index="1"></div>
+    <div id="lobo-copy" class="clip" data-start="0" data-duration="4.5" data-track-index="2">
+      <div id="lobo-eyebrow"><div id="lobo-bar"></div><span id="lobo-num">Manifiesto · 02</span></div>
+      <div class="lobo-mask"><div id="lobo-l1">Cada mirada</div></div>
+      <div class="lobo-mask"><div id="lobo-l2">es la de alguien.</div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Foto: entra desde negro y se acerca despacio (Ken Burns).
+    tl.fromTo("#lobo-frame", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+    tl.fromTo("#lobo-photo", { scale: 1.14 }, { scale: 1.0, duration: 4.5, ease: "power1.out" }, 0);
+    // Texto: barra, antetítulo y dos líneas que suben desde su máscara.
+    tl.fromTo("#lobo-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 0.35);
+    tl.fromTo("#lobo-num", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.45);
+    tl.fromTo("#lobo-l1", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.55);
+    tl.fromTo("#lobo-l2", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.8);
+    // Salida: el texto se va antes del corte.
+    tl.fromTo(["#lobo-l1", "#lobo-l2", "#lobo-eyebrow"], { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in" }, 4.5 - 0.55);
+    tl.fromTo("#lobo-frame", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in" }, 4.5 - 0.4);
+    window.__timelines["lobo"] = tl;
+  </script>
+</template>

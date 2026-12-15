@@ -1,0 +1,32 @@
+"use client"
+
+import dynamic from "next/dynamic"
+
+/** Carga el reproductor solo en el cliente, con skeleton mientras llega. */
+const ManifestoPlayer = dynamic(() => import("./manifesto-player"), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="skeleton aspect-video w-full rounded-2xl border border-border"
+    />
+  ),
+})
+
+/**
+ * Manifiesto en vídeo. El texto completo está en la descripción accesible:
+ * el vídeo no tiene audio ni información que no esté también en la página.
+ */
+export function Manifesto({ className }: { className?: string }) {
+  return (
+    <figure className={className} aria-labelledby="manifiesto-texto">
+      <ManifestoPlayer />
+      <figcaption id="manifiesto-texto" className="sr-only">
+        Manifiesto de WARF en vídeo, sin audio. La conciencia emerge de la vida.
+        Una rata que explora vive su mundo a su manera. Un ciervo que se
+        mantiene alerta siente lo que le pasa. Todo ser que siente merece
+        respeto.
+      </figcaption>
+    </figure>
+  )
+}

@@ -42,3 +42,12 @@ next-env.d.ts
 /Consignas
 /.agents
 /.claude
+
+# HyperFrames: renders, cachés y capturas locales
+video/film/renders/
+video/film/.hyperframes/
+video/film/.snaps/
+video/film/.check.json
+
+# boopface se copia desde node_modules en predev/prebuild
+/public/vendor/boopface/

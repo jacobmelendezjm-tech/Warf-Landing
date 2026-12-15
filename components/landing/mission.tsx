@@ -1,7 +1,5 @@
-import Image from "next/image"
-
 import { SectionHeading } from "@/components/section-heading"
-import lobo from "@/public/photos/lobo.webp"
+import { Manifesto } from "@/components/video/manifesto"
 
 const pillars = [
   {
@@ -56,26 +54,18 @@ export function Mission() {
           </p>
         </div>
 
-        <figure
-          data-expand
-          className="photo-frame col-span-4 aspect-[16/9] md:col-span-8 md:aspect-[21/8] lg:col-span-12"
-        >
-          <Image
-            src={lobo}
-            alt="Primer plano de un lobo gris que mira de frente a la cámara, con luz suave de estudio."
-            fill
-            sizes="100vw"
-            className="object-cover object-[50%_35%]"
-            placeholder="blur"
-          />
-        </figure>
+        <div className="col-span-4 md:col-span-8 lg:col-span-12">
+          <div data-expand="clip">
+            <Manifesto />
+          </div>
+        </div>
 
         <ol className="col-span-4 grid gap-4 md:col-span-8 md:grid-cols-3 lg:col-span-12">
           {pillars.map((p, i) => (
             <li
               key={p.title}
               data-tilt="7"
-              className="tilt glass spotlight flex flex-col gap-3 rounded-xl p-7 md:p-8"
+              className="tilt neu-d spotlight flex flex-col gap-3 rounded-2xl p-7 md:p-8"
             >
               <span className="tilt-pop flex items-center gap-3 text-sm font-bold text-cloud/60">
                 <span className="h-px w-6 bg-signal" aria-hidden="true" />0

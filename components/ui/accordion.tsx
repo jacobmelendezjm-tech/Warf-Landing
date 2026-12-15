@@ -43,7 +43,7 @@ function AccordionTrigger({
         {children}
         <span
           aria-hidden="true"
-          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/accordion-trigger:border-cloud/50 group-aria-expanded/accordion-trigger:rotate-45 group-aria-expanded/accordion-trigger:border-signal group-aria-expanded/accordion-trigger:bg-signal group-aria-expanded/accordion-trigger:text-white"
+          className="neu-d-sm mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-transparent transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/accordion-trigger:border-cloud/50 group-aria-expanded/accordion-trigger:rotate-45 group-aria-expanded/accordion-trigger:border-signal group-aria-expanded/accordion-trigger:bg-signal group-aria-expanded/accordion-trigger:text-white"
         >
           <PlusIcon className="pointer-events-none size-4" />
         </span>
