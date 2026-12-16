@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { FaqPet } from "@/components/boop/faq-pet"
 import { SectionHeading } from "@/components/section-heading"
 import {
   Accordion,
@@ -102,35 +103,47 @@ export function Faq() {
       className="section-y"
     >
       <div className="container-warf grid-warf">
-        <SectionHeading
-          id="preguntas-titulo"
-          eyebrow="Preguntas frecuentes"
-          title="Lo que conviene saber antes de unirte."
-          lead={
-            <>
-              Si te queda alguna duda, escríbenos desde{" "}
-              <Link
-                href="/contacto-legal"
-                className="font-bold text-cloud underline underline-offset-4"
-              >
-                Contacto
-              </Link>
-              .
-            </>
-          }
-          className="col-span-4 md:col-span-8 lg:col-span-4"
-        />
+        <div className="col-span-4 flex flex-col gap-10 md:col-span-8 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+          <SectionHeading
+            id="preguntas-titulo"
+            eyebrow="Preguntas frecuentes"
+            title="Lo que conviene saber antes de unirte."
+          />
+          {/* ¿Otra duda?: tarjeta fija al lado de la lista en escritorio. */}
+          <div className="neu-d spotlight flex items-center gap-5 rounded-2xl p-5">
+            <FaqPet />
+            <div className="flex flex-col gap-1.5">
+              <p className="font-bold text-cloud">¿Te queda otra duda?</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Escríbenos desde{" "}
+                <Link
+                  href="/contacto-legal"
+                  className="link-draw font-bold text-cloud"
+                >
+                  Contacto
+                </Link>{" "}
+                y te respondemos.
+              </p>
+            </div>
+          </div>
+        </div>
         <Accordion className="glass col-span-4 rounded-2xl md:col-span-8 lg:col-span-8 lg:col-start-5">
-          {faqs.map((f) => (
+          {faqs.map((f, i) => (
             <AccordionItem
               key={f.q}
               value={f.q}
-              className="transition-colors duration-500 hover:bg-white/[0.025] data-open:bg-white/[0.04]"
+              className="spotlight group/faq relative transition-colors duration-500 before:absolute before:inset-y-5 before:left-0 before:w-[3px] before:origin-top before:scale-y-0 before:rounded-full before:bg-signal before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.025] data-open:bg-white/[0.04] data-open:before:scale-y-100"
             >
-              <AccordionTrigger className="items-center px-6 py-6 text-lg hover:no-underline md:px-8">
-                {f.q}
+              <AccordionTrigger className="items-center gap-5 px-6 py-6 text-lg hover:no-underline md:px-8">
+                <span
+                  aria-hidden="true"
+                  className="w-7 shrink-0 text-sm font-bold text-cloud/35 tabular-nums transition-colors duration-500 group-data-open/faq:text-signal"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="flex-1">{f.q}</span>
               </AccordionTrigger>
-              <AccordionContent className="px-2 pr-16 text-lg leading-relaxed text-cloud/80 md:px-4 [&_a]:font-bold [&_a]:text-cloud">
+              <AccordionContent className="pr-16 pl-14 text-lg leading-relaxed text-cloud/80 md:pl-16 [&_a]:font-bold [&_a]:text-cloud [&>p]:animate-in [&>p]:duration-700 [&>p]:fade-in [&>p]:slide-in-from-top-2">
                 {f.a}
               </AccordionContent>
             </AccordionItem>

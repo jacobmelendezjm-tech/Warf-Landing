@@ -122,7 +122,7 @@ export function SignupForm() {
   const done = state.status === "success" || state.status === "exists"
 
   return (
-    <div className="flex flex-col gap-6">
+    <div data-signup={done ? "done" : "idle"} className="flex flex-col gap-6">
       {/* Se asoma por el borde superior de la tarjeta (que es relative). */}
       <div className="pointer-events-auto absolute -top-11 right-6 sm:right-10">
         <div className="neu-d-sm grid size-[5.5rem] place-items-center rounded-full bg-obsidian">

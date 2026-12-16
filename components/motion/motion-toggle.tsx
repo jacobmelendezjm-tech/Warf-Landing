@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 /**
  * Interruptor de cristal «Calma / Activo» (glass toggle).
  *
- * Una píldora luminosa (violeta en calma, ámbar en activo) y una burbuja de
+ * Una píldora luminosa (obsidiana en calma, Signal Red en activo) y una burbuja de
  * cristal más alta que la píldora que se desliza encima, como una lente.
  * Apaga o enciende las animaciones no esenciales de toda la web.
  * La posición y los colores salen de <html data-motion>, que se fija antes de
