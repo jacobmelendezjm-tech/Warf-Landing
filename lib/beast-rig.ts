@@ -1,5 +1,5 @@
 /**
- * Esqueleto del lobo y del tigre: cuadrúpedos que andan sobre los dedos, con
+ * Esqueleto del lobo: cuadrúpedo que anda sobre los dedos, con
  * tres huesos por pata. Función pura: sirve para la primera pintura en el
  * servidor, para cada fotograma y para scripts/beast-sprites.mjs.
  *
@@ -13,7 +13,7 @@ export type WalkState = {
   pace: number
   /** Segundos: respiración, cola y mirada. */
   time: number
-  /** 0..1: el gesto final (aullido o rugido). */
+  /** 0..1: el gesto final (aullido). */
   call: number
 }
 
@@ -72,25 +72,16 @@ export const BEASTS = {
     nod: 1.6,
     tail: { at: [252, 226], angle: 2.05, curl: 0.09, n: 4, step: 50 },
   },
-  tigre: {
-    stride: 300,
-    hip: [306, 268],
-    shoulder: [574, 274],
-    neck: [592, 256],
-    head: [672, 190],
-    jaw: [736, 214],
-    call: { neck: -9, head: -15, jaw: 33 },
-    nod: 2.2,
-    tail: { at: [250, 238], angle: 2.25, curl: 0.17, n: 9, step: 35 },
-  },
 } satisfies Record<string, Spec>
 export type BeastName = keyof typeof BEASTS
 
 /** Marco de cada tramo de cola; el origen es su base. */
-export const tailBox = (name: BeastName): Box =>
-  name === "lobo"
-    ? [-40, -50, BEASTS.lobo.tail.step + 90, 100]
-    : [-24, -26, BEASTS.tigre.tail.step + 48, 52]
+export const tailBox = (name: BeastName): Box => [
+  -40,
+  -50,
+  BEASTS[name].tail.step + 90,
+  100,
+]
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const smooth = (t: number) => t * t * (3 - 2 * t)

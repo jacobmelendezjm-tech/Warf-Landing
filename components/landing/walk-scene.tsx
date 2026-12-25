@@ -18,7 +18,7 @@ export type WalkState = {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
 /** Mueve las piezas marcadas con data-part, buscándolas una sola vez. */
-export function setTransforms(svg: SVGSVGElement) {
+export function setTransforms(svg: Element) {
   const parts = new Map(
     Array.from(svg.querySelectorAll<SVGElement>("[data-part]")).map((el) => [
       el.dataset.part,
@@ -35,12 +35,14 @@ type WalkSceneProps = {
   eyebrow: string
   words: string[]
   /** viewBox del dibujo, con el animal mirando a la derecha. */
-  view: [x: number, y: number, w: number, h: number]
+  view: readonly [x: number, y: number, w: number, h: number]
+  /** Los hijos no son SVG: ponen ellos su propio lienzo. */
+  photo?: boolean
   /** Distancia de un ciclo de paso, en unidades del dibujo. */
   stride: number
   /** Pose de partida, y única en calma. */
   rest: WalkState
-  rig: (svg: SVGSVGElement) => (state: WalkState) => void
+  rig: (figure: Element) => (state: WalkState) => void
   /** Hacia dónde camina al bajar. */
   heading?: "right" | "left"
   /** Decorado que queda detrás del animal. */
@@ -64,6 +66,7 @@ export function WalkScene({
   eyebrow,
   words,
   view,
+  photo = false,
   stride,
   rest,
   rig,
@@ -75,7 +78,7 @@ export function WalkScene({
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
   const moverRef = React.useRef<HTMLDivElement>(null)
-  const svgRef = React.useRef<SVGSVGElement>(null)
+  const figureRef = React.useRef<HTMLDivElement>(null)
   const trailRef = React.useRef<HTMLDivElement>(null)
   const wordsRef = React.useRef<HTMLParagraphElement>(null)
   const [near, setNear] = React.useState(false)
@@ -102,19 +105,19 @@ export function WalkScene({
     const wrap = wrapRef.current
     const stage = stageRef.current
     const mover = moverRef.current
-    const svg = svgRef.current
+    const figure = figureRef.current
     const trail = trailRef.current
     const line = wordsRef.current
-    if (!near || !wrap || !stage || !mover || !svg || !trail || !line) return
+    if (!near || !wrap || !stage || !mover || !figure || !trail || !line) return
 
     const dir = heading === "right" ? 1 : -1
-    const paint = rig(svg)
+    const paint = rig(figure)
     const spans = Array.from(line.children) as HTMLElement[]
 
     if (calm !== false) {
       paint(rest)
       mover.style.transform = ""
-      svg.style.transform = `scaleX(${dir})`
+      figure.style.transform = `scaleX(${dir})`
       trail.style.clipPath = ""
       stage.style.setProperty("--p", "1")
       stage.style.setProperty("--call", String(rest.call))
@@ -179,7 +182,7 @@ export function WalkScene({
       const flip = Math.abs(facing) < 0.12 ? 0.12 * turn : facing
       const left = dir > 0 ? x : stageW - beastW - x
       mover.style.transform = `translate3d(${left.toFixed(1)}px,0,0)`
-      svg.style.transform = `scaleX(${(flip * dir).toFixed(3)})`
+      figure.style.transform = `scaleX(${(flip * dir).toFixed(3)})`
       paint({ phase, pace, time: now / 1000, call })
 
       const cut = `${Math.max(0, stageW - x - beastW * 0.42).toFixed(0)}px`
@@ -247,13 +250,20 @@ export function WalkScene({
         <div aria-hidden="true" className="relative">
           <div ref={trailRef} className="walk-trail" />
           <div ref={moverRef} className="walk-mover">
-            <svg
-              ref={svgRef}
-              viewBox={view.join(" ")}
-              className="block w-full overflow-visible"
-            >
-              {near && children}
-            </svg>
+            <div ref={figureRef}>
+              {photo ? (
+                <div style={{ aspectRatio: `${view[2]} / ${view[3]}` }}>
+                  {near && children}
+                </div>
+              ) : (
+                <svg
+                  viewBox={view.join(" ")}
+                  className="block w-full overflow-visible"
+                >
+                  {near && children}
+                </svg>
+              )}
+            </div>
           </div>
           <div className="walk-ground" />
           {foreground}

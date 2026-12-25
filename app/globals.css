@@ -752,6 +752,34 @@ section:has([data-signup="done"]) .signup-halo {
   width: min(104vw, 54rem, 92svh);
   margin-bottom: calc(min(104vw, 54rem, 92svh) * -0.024);
 }
+.walk[data-beast="tigre"] .walk-mover {
+  width: min(104vw, 52rem, 82svh);
+  margin-bottom: calc(min(104vw, 52rem, 82svh) * -0.024);
+}
+/* La foto real; el lienzo la releva en cuanto puede moverla. */
+.tiger {
+  position: relative;
+  height: 100%;
+}
+.tiger > img,
+.tiger > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tiger > img {
+  filter: contrast(1.1) brightness(0.92);
+}
+.tiger > canvas[data-live] + img {
+  visibility: hidden;
+}
+.tiger-shadow {
+  position: absolute;
+  inset: auto 6% -1% 14%;
+  height: 9%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.85), transparent);
+}
 .walk-ground {
   height: var(--ground);
   border-top: 1px solid rgb(245 245 245 / 0.28);
@@ -893,6 +921,10 @@ html[data-motion="calm"] .walk-mover {
     width: min(104vw, 70svh);
     margin-bottom: calc(min(104vw, 70svh) * -0.024);
   }
+  .walk[data-beast="tigre"] .walk-mover {
+    width: min(108vw, 62svh);
+    margin-bottom: calc(min(108vw, 62svh) * -0.024);
+  }
   .walk-sun {
     width: min(74vw, 38svh);
   }
@@ -910,6 +942,10 @@ html[data-motion="calm"] .walk-mover {
   .walk:not([data-beast="rata"]) .walk-mover {
     width: 76svh;
     margin-bottom: calc(76svh * -0.024);
+  }
+  .walk[data-beast="tigre"] .walk-mover {
+    width: 68svh;
+    margin-bottom: calc(68svh * -0.024);
   }
 }
 /* Tablet en vertical: sobra alto, así que las palabras respiran en columna. */

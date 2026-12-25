@@ -13,7 +13,9 @@ import {
   type Box,
   type LegName,
 } from "@/lib/beast-rig"
+import { STRIDE, VIEW as TIGER_VIEW } from "@/lib/tiger-rig"
 
+import { TigerPhoto, rigTigerPhoto } from "./tiger-photo"
 import { WalkScene, setTransforms, type WalkState } from "./walk-scene"
 
 const VIEW: [number, number, number, number] = [-50, 40, 950, 496]
@@ -22,7 +24,7 @@ const PIECES = {
   fore: ["arm", "forearm", "wrist", "paw"],
 }
 
-const rigFor = (beast: BeastName) => (svg: SVGSVGElement) => {
+const rigFor = (beast: BeastName) => (svg: Element) => {
   const move = setTransforms(svg)
   return (state: WalkState) => {
     const p = poseBeast(beast, state)
@@ -101,7 +103,6 @@ function Beast({ beast, rest }: { beast: BeastName; rest: WalkState }) {
 
 // En calma cada uno se queda en su gesto: rugiendo y aullando.
 const REST: WalkState = { phase: 0.12, pace: 0, time: 0, call: 1 }
-const rigTiger = rigFor("tigre")
 const rigWolf = rigFor("lobo")
 
 /** Hierba alta: briznas repetidas, en dos planos con distinta velocidad. */
@@ -131,10 +132,11 @@ export function TigerWalk() {
       beast="tigre"
       eyebrow="Ninguna vida es un trofeo"
       words={["Mira.", "Siente.", "Decide.", "Ruge."]}
-      view={VIEW}
-      stride={BEASTS.tigre.stride}
+      view={TIGER_VIEW}
+      photo
+      stride={STRIDE}
       rest={REST}
-      rig={rigTiger}
+      rig={rigTigerPhoto}
       backdrop={<div className="walk-sun" />}
       foreground={
         <>
@@ -143,7 +145,7 @@ export function TigerWalk() {
         </>
       }
     >
-      <Beast beast="tigre" rest={REST} />
+      <TigerPhoto />
     </WalkScene>
   )
 }

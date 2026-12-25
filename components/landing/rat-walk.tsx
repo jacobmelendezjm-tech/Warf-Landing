@@ -11,7 +11,7 @@ const REST: WalkState = { phase: 0.12, pace: 0.55, time: 0, call: 0 }
 const rest = poseRat(REST)
 
 /** Prepara el dibujo: devuelve la función que lo coloca en cada fotograma. */
-function rig(svg: SVGSVGElement) {
+function rig(svg: Element) {
   const move = setTransforms(svg)
   return (state: WalkState) => {
     const p = poseRat(state)

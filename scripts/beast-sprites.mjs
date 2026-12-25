@@ -1,6 +1,6 @@
-// Dibuja las piezas del lobo y del tigre andantes (components/landing/beast-walk.tsx)
+// Dibuja las piezas del lobo andante (components/landing/beast-walk.tsx)
 // pelo a pelo, en la línea de la rata.
-// Uso: node scripts/beast-sprites.mjs [lobo|tigre]  →  public/{lobo,tigre}/*.webp
+// Uso: node scripts/beast-sprites.mjs   →  public/lobo/*.webp
 // Los marcos de cada pieza salen de lib/beast-rig.ts (Node ≥ 22.18 lee TypeScript).
 import { mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -53,22 +53,6 @@ const dOf = (p) => "M" + p.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join
 const wave = (x, y) =>
   Math.sin(x * 0.045 + y * 0.02) * 0.5 + Math.sin(x * 0.021 - y * 0.06 + 2) * 0.5 +
   Math.sin(x * 0.11 + y * 0.09) * 0.3
-
-/** Rayas: curvas [x0,y0, cx,cy, x1,y1, grosor], afiladas en las puntas. */
-const stripes = (list) => {
-  const dots = list.flatMap(([x0, y0, cx, cy, x1, y1, w]) =>
-    Array.from({ length: 25 }, (_, i) => {
-      const t = i / 24
-      const u = 1 - t
-      return [
-        u * u * x0 + 2 * u * t * cx + t * t * x1,
-        u * u * y0 + 2 * u * t * cy + t * t * y1,
-        w * Math.pow(Math.sin(Math.PI * (0.12 + t * 0.86)), 0.8),
-      ]
-    })
-  )
-  return (x, y) => dots.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r * r)
-}
 
 /**
  * Forma con pelo. color(x,y) = [r,g,b]; light(x,y) = 0..1; dir = ángulo del
@@ -243,116 +227,7 @@ async function lobo() {
   return jobs
 }
 
-/* ── Tigre de Bengala ─────────────────────────────────── */
-async function tigre() {
-  const B = "tigre"
-  const ORANGE = [226, 122, 34]
-  const DEEP = [186, 84, 20]
-  const WHITE = [246, 236, 220]
-  const jobs = []
-  const add = (...a) => jobs.push(save(B, ...a))
-
-  add("body", BOXES.body, fur(smooth([
-    [234, 268], [246, 226], [292, 202], [366, 204], [444, 206], [520, 192], [584, 188], [632, 220],
-    [648, 280], [630, 344], [576, 376], [504, 380], [430, 370], [364, 352], [310, 340], [262, 330], [238, 302],
-  ]), {
-    len: 15, density: 0.2, dir: bodyDir,
-    color: (x, y) => mixc(mixc(DEEP, ORANGE, (y - 200) / 40), WHITE, (y - 322 - Math.sin(x * 0.05) * 7) / 26),
-    light: (x, y) => 0.5 + 0.26 * blob(x, y, 440, 222, 270, 30) + 0.16 * blob(x, y, 470, 285, 100, 40)
-      - 0.26 * clamp((y - 335) / 50),
-    mark: stripes([
-      [262, 208, 246, 250, 268, 300, 6], [300, 200, 288, 240, 300, 276, 6], [336, 200, 318, 256, 342, 318, 7],
-      [352, 202, 344, 236, 356, 262, 5], [384, 202, 366, 262, 392, 330, 7], [402, 204, 396, 236, 408, 266, 4.5],
-      [430, 204, 414, 268, 438, 340, 7.5], [450, 204, 444, 240, 456, 272, 5], [478, 200, 462, 262, 486, 336, 7],
-      [496, 198, 492, 232, 502, 258, 4.5], [522, 192, 508, 250, 528, 306, 6.5], [552, 190, 540, 232, 554, 276, 5.5],
-      [586, 188, 578, 232, 590, 270, 5.5], [412, 372, 408, 340, 418, 308, 5], [462, 378, 458, 346, 468, 312, 5.5],
-      [510, 380, 508, 350, 514, 322, 5], [362, 350, 362, 326, 370, 300, 5],
-    ]),
-  }))
-  add("neck", BOXES.neck, fur(smooth([
-    [536, 206], [590, 178], [642, 148], [692, 140], [728, 170], [732, 226], [706, 288], [664, 346],
-    [604, 366], [554, 330], [528, 266],
-  ]), {
-    len: 19, density: 0.18, dir: (x, y) => Math.PI - 0.6 - ((y - 200) / 200) * 0.6,
-    color: (x, y) => mixc(mixc(DEEP, ORANGE, (y - 160) / 40), WHITE, ((x - 560) * 0.45 + (y - 270) * 0.9 - 30) / 34),
-    light: (x, y) => 0.52 + 0.22 * blob(x, y, 640, 170, 80, 34) - 0.24 * clamp((y - 310) / 60),
-    mark: stripes([
-      [572, 186, 562, 232, 588, 276, 6], [604, 172, 594, 222, 622, 272, 6.5], [636, 152, 626, 206, 652, 262, 6.5],
-      [662, 144, 656, 188, 676, 226, 5], [640, 350, 628, 322, 640, 292, 5], [600, 362, 592, 334, 602, 306, 5],
-    ]),
-  }))
-
-  const earAt = (dx, dy, li) => {
-    const m = (p) => smooth(p.map(([x, y]) => [x + dx, y + dy]))
-    return fur(m([[664, 146], [656, 118], [668, 96], [690, 94], [706, 110], [704, 138], [686, 150]]), {
-      len: 9, density: 0.26, dir: () => -1.4, color: (x, y) => mixc([30, 26, 24], ORANGE, (y - dy - 108) / 20), light: () => li }) +
-      fur(m([[676, 140], [670, 118], [680, 106], [692, 110], [698, 124], [692, 140]]), {
-        len: 13, dir: () => -1.1, color: () => WHITE, light: () => li, edge: 1 })
-  }
-  let head = earAt(42, -20, 0.3) + fur(smooth([
-    [626, 214], [632, 160], [664, 124], [708, 112], [746, 120], [774, 137], [804, 149], [826, 160],
-    [832, 182], [824, 202], [800, 210], [774, 216], [758, 236], [744, 268], [700, 294], [650, 276],
-  ]), {
-    len: 11, density: 0.27,
-    dir: (x, y) => Math.PI + 0.15 - ((y - 180) / 80) * 0.9,
-    color: (x, y) => {
-      const white = Math.max(blob(x, y, 808, 196, 40, 22), blob(x, y, 716, 262, 52, 34),
-        blob(x, y, 750, 141, 20, 9), blob(x, y, 750, 184, 24, 11))
-      return mixc(mixc(DEEP, ORANGE, (y - 130) / 26), WHITE, white * 2 - 0.45)
-    },
-    light: (x, y) => 0.56 + 0.26 * blob(x, y, 736, 136, 60, 14) + 0.18 * blob(x, y, 710, 214, 44, 30)
-      - 0.2 * clamp((y - 240) / 40),
-    mark: stripes([
-      [702, 114, 716, 128, 734, 134, 4], [682, 122, 702, 142, 726, 147, 4.2], [664, 138, 688, 158, 714, 162, 4.4],
-      [656, 184, 686, 180, 716, 190, 4.8], [648, 214, 680, 204, 712, 214, 5], [656, 250, 684, 230, 724, 234, 5.2],
-      [686, 284, 702, 260, 736, 256, 4.6], [732, 116, 742, 124, 752, 131, 3],
-      [648, 178, 650, 210, 660, 240, 4.4],
-    ]),
-  })
-  head += earAt(-4, -14, 0.62)
-  head += eye(760, 160, 7.6, 18, "#e9b233")
-  head += `<path d="M773 169q9 8 11 20" stroke="#120d0a" stroke-width="3" stroke-opacity=".75"/>`
-  head += `<path d="M806 149C822 147 837 154 838 166C832 175 820 174 811 166Z" fill="#d1827a" stroke="#1d1210" stroke-width="2"/><path d="M826 165q-3 4-2 11" stroke="#1d1210" stroke-width="2.6"/>`
-  head += `<path d="M828 196C808 214 780 214 750 226" stroke="#0f0a08" stroke-width="3.4"/>`
-  head += tooth(812, 204, 5.4, 23) + tooth(794, 211, 3, 8) + tooth(782, 214, 3, 7)
-  for (let r = 0; r < 3; r++)
-    head += `<path d="M${786 + r * 2} ${182 + r * 7}q15 -3 30 0" stroke="#14100e" stroke-width="1.8" stroke-dasharray="1 5"/>`
-  add("head", BOXES.head, head)
-  add("jaw", BOXES.jaw,
-    `<path d="M730 208L816 196L818 218L744 246Z" fill="#6b1515"/><path d="M746 224Q782 207 812 212L810 224L752 240Z" fill="#c05a55"/>` +
-    fur(smooth([[716, 224], [760, 226], [798, 215], [820, 211], [824, 228], [800, 244], [758, 257], [718, 258]]), {
-      len: 11, density: 0.26, dir: () => Math.PI - 0.4, color: () => WHITE, light: (x, y) => 0.7 - (y - 215) * 0.01 }) +
-    `<path d="M802 218Q804 207 808 197Q813 207 814 216Z" fill="#f4ecd6" stroke="#3b3024"/>`)
-
-  // Rayas atravesadas a lo largo de cada hueso.
-  const bands = (list) => stripes(list.map(([x, a, b, w]) => [x, a, x + 9, (a + b) / 2, x - 2, b, w]))
-  const K = 1.28
-  for (const [n, li, len, col, mark] of [
-    ["thigh", 0.5, 13, (x) => mixc(DEEP, ORANGE, (x + 70) / 60), bands([[-18, -64, 10, 6], [10, -72, 14, 6.5], [36, -64, 8, 6], [60, -52, 22, 5.5], [82, -38, 10, 5], [-6, 62, 22, 5], [26, 54, 22, 5], [54, 44, 20, 4.5]])],
-    ["arm", 0.52, 13, (x) => mixc(DEEP, ORANGE, (x + 70) / 60), bands([[-20, -56, -8, 5], [8, -58, -14, 5], [36, -52, -12, 5], [-8, 54, 14, 5], [24, 48, 12, 5], [58, 36, 2, 4.5]])],
-    ["shank", 0.52, 10, (x, y) => mixc(ORANGE, WHITE, (y - 6) / 12), bands([[12, -32, 14, 4.8], [34, -26, 10, 4.6], [56, -22, 12, 4.4], [78, -18, 8, 4]])],
-    ["forearm", 0.54, 9, (x, y) => mixc(ORANGE, WHITE, (y - 2) / 12), bands([[30, 26, 0, 4], [62, 20, -2, 3.8], [90, 16, -2, 3.4]])],
-    ["hock", 0.55, 7, (x, y) => mixc(ORANGE, WHITE, (y + 2) / 10), bands([[18, 16, 0, 3.2], [40, 14, 0, 3]])],
-    ["wrist", 0.58, 7, (x, y) => mixc(ORANGE, WHITE, (y + 3) / 10), null]]) {
-    const pts = LIMBS[n]
-    add(n, LEG_BOXES[n], fur(limb(pts, K), { len, density: 0.22, dir: (x, y) => 0.1 + y * 0.004, color: col, mark,
-      light: round(K * Math.max(...pts.map((p) => Math.abs(p[1]))), li) }), true)
-  }
-  add("paw", LEG_BOXES.paw, pawArt(1.28, (x, y) => mixc(ORANGE, WHITE, (x + y + 8) / 24), "#2a2320"), true)
-
-  const { n, step } = BEASTS[B].tail
-  const prof = (t) => 15 - 5 * t
-  for (let i = 0; i < n; i++)
-    add(`tail${i}`, tailBox(B), fur(tailSeg(i / n, (i + 1) / n, step, prof), {
-      len: 10, density: 0.26, dir: (x, y) => y * 0.02, edge: 2,
-      color: (x, y) => mixc(ORANGE, WHITE, (3 - y) / 14 - 0.2),
-      light: (x, y) => 0.55 - y * 0.012,
-      mark: i === n - 1 ? () => true : (x) => x > step * 0.5 && x < step * 0.5 + 9 + i }))
-  return jobs
-}
-
-const only = process.argv[2]
-await Promise.all(Object.entries({ lobo, tigre }).map(async ([name, draw]) => {
+await Promise.all(Object.entries({ lobo }).map(async ([name, draw]) => {
   if (only && only !== name) return
   const sizes = await Promise.all(await draw())
   console.log(name, sizes.length, "piezas,", Math.round(sizes.reduce((a, b) => a + b) / 1024), "KB")
