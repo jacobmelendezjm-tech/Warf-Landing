@@ -49,11 +49,14 @@ export function SiteHeader() {
     if (!sections.length) return
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id)
+        for (const e of entries)
+          if (e.isIntersecting) setActive(e.target.id || null)
       },
       { rootMargin: "-45% 0px -50% 0px" }
     )
     sections.forEach((el) => io.observe(el))
+    // Los paseos de animales no son de ninguna sección: desmarcan el menú.
+    document.querySelectorAll(".walk").forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
 
@@ -82,7 +85,7 @@ export function SiteHeader() {
       </a>
       <div
         className={cn(
-          "container-warf flex items-center justify-between gap-4 sm:gap-6 transition-[height] duration-500",
+          "container-warf flex items-center justify-between gap-4 transition-[height] duration-500 sm:gap-6",
           scrolled ? "h-16" : "h-18"
         )}
       >
@@ -120,7 +123,10 @@ export function SiteHeader() {
           <Link
             href="/#inscripcion"
             data-magnetic
-            className={cn(buttonVariants({ size: "lg" }), "h-11 max-[359px]:hidden sm:h-10")}
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "h-11 max-[359px]:hidden sm:h-10"
+            )}
           >
             Únete gratis
             <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />

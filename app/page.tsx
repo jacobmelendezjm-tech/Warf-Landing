@@ -1,3 +1,4 @@
+import { TigerWalk, WolfWalk } from "@/components/landing/beast-walk"
 import { Community } from "@/components/landing/community"
 import { EmailContent } from "@/components/landing/email-content"
 import { Faq } from "@/components/landing/faq"
@@ -18,13 +19,16 @@ export default function Page() {
     <>
       <Hero />
       <Mission />
+      {/* TigerWalk, RatWalk y WolfWalk son interludios visuales, fuera del
+          recuento de secciones. */}
+      <TigerWalk />
       <Principles />
       <WhyJoin />
-      {/* Interludio visual, fuera del recuento de secciones. */}
       <RatWalk />
       <Community />
       <EmailContent />
       <Faq />
+      <WolfWalk />
       <Signup />
     </>
   )
