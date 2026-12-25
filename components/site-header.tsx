@@ -41,10 +41,11 @@ export function SiteHeader() {
 
   // Sección activa en el menú.
   React.useEffect(() => {
-    const ids = navLinks.map((l) => l.href.split("#")[1])
-    const sections = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el))
+    // Todas las secciones, estén o no en el menú: al llegar a una que no
+    // está (p. ej. la inscripción), deja de marcarse la anterior.
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("#contenido > section")
+    )
     if (!sections.length) return
     const io = new IntersectionObserver(
       (entries) => {
@@ -81,7 +82,7 @@ export function SiteHeader() {
       </a>
       <div
         className={cn(
-          "container-warf flex items-center justify-between gap-6 transition-[height] duration-500",
+          "container-warf flex items-center justify-between gap-4 sm:gap-6 transition-[height] duration-500",
           scrolled ? "h-16" : "h-18"
         )}
       >
@@ -94,7 +95,7 @@ export function SiteHeader() {
           <Logo width={148} priority />
         </Link>
 
-        <nav aria-label="Principal" className="hidden md:block">
+        <nav aria-label="Principal" className="hidden lg:block">
           <ul className="flex items-center gap-8">
             {navLinks.map((l) => (
               <li key={l.href}>
@@ -113,21 +114,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-5">
-          <MotionToggle />
+          <div className="hidden sm:flex">
+            <MotionToggle />
+          </div>
           <Link
             href="/#inscripcion"
             data-magnetic
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "hidden sm:inline-flex"
-            )}
+            className={cn(buttonVariants({ size: "lg" }), "h-11 max-[359px]:hidden sm:h-10")}
           >
             Únete gratis
             <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg border border-border md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-lg border border-border lg:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
@@ -146,9 +146,13 @@ export function SiteHeader() {
         id="menu-movil"
         aria-label="Menú móvil"
         hidden={!open}
-        className="border-t border-border md:hidden"
+        className="border-t border-border lg:hidden"
       >
         <ul className="container-warf flex flex-col py-4">
+          <li className="mb-2 flex items-center justify-between border-b border-border pb-4 sm:hidden">
+            <span className="text-cloud/80">Animaciones</span>
+            <MotionToggle />
+          </li>
           {navLinks.map((l) => (
             <li key={l.href}>
               <Link

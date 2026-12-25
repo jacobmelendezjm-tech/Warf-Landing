@@ -11,6 +11,13 @@ import { useCalm } from "@/lib/motion"
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+const NARROW = "(max-width: 767px)"
+function onNarrowChange(cb: () => void) {
+  const mq = window.matchMedia(NARROW)
+  mq.addEventListener("change", cb)
+  return () => mq.removeEventListener("change", cb)
+}
+
 /**
  * Manifiesto reactivo (Remotion Player).
  * - Escritorio: el vídeo se fija en pantalla y el scroll lo avanza y
@@ -25,6 +32,12 @@ export default function ManifestoPlayer() {
   const [pointer, setPointer] = React.useState({ x: 0, y: 0 })
   // null hasta hidratar; true = calma (interruptor o sistema).
   const reduced = useCalm()
+  const portrait = React.useSyncExternalStore(
+    onNarrowChange,
+    () => window.matchMedia(NARROW).matches,
+    () => false
+  )
+  const size = portrait ? MANIFESTO.portrait : MANIFESTO
 
   useGSAP(
     () => {
@@ -38,7 +51,7 @@ export default function ManifestoPlayer() {
         ScrollTrigger.create({
           trigger: pinRef.current,
           start: "center center",
-          end: "+=180%",
+          end: "+=140%",
           pin: true,
           scrub: true,
           onUpdate: (self) => seek(self.progress),
@@ -101,14 +114,17 @@ export default function ManifestoPlayer() {
           inputProps={inputProps}
           durationInFrames={MANIFESTO.durationInFrames}
           fps={MANIFESTO.fps}
-          compositionWidth={MANIFESTO.width}
-          compositionHeight={MANIFESTO.height}
+          compositionWidth={size.width}
+          compositionHeight={size.height}
           initialFrame={reduced ? 60 : 0}
           controls={reduced === true}
           clickToPlay={reduced === true}
           doubleClickToFullscreen={false}
           spaceKeyToPlayOrPause={reduced === true}
-          style={{ width: "100%", aspectRatio: "16 / 9" }}
+          style={{
+            width: "100%",
+            aspectRatio: `${size.width} / ${size.height}`,
+          }}
         />
       </div>
       {reduced === false ? (

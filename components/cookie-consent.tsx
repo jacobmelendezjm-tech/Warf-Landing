@@ -37,11 +37,11 @@ export function CookieConsent() {
           aria-labelledby="cookie-title"
           className="glass fixed inset-x-3 bottom-3 z-50 mx-auto max-w-5xl animate-in rounded-2xl bg-obsidian/75 p-4 backdrop-blur-xl duration-700 fade-in slide-in-from-bottom-6 sm:inset-x-6 sm:bottom-6 sm:p-5"
         >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-8">
             <div className="flex items-start gap-3.5">
               <span
                 aria-hidden="true"
-                className="neu-d-sm grid size-10 shrink-0 place-items-center rounded-full"
+                className="neu-d-sm hidden size-10 shrink-0 place-items-center rounded-full sm:grid"
               >
                 <CookieIcon className="size-5 text-cloud" />
               </span>
@@ -53,10 +53,9 @@ export function CookieConsent() {
                   Tú decides sobre las cookies
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Usamos una cookie técnica para recordar esta elección y, solo
-                  si lo aceptas, una medición de audiencia anónima. Sin
-                  publicidad ni seguimiento entre sitios. Puedes cambiarlo
-                  cuando quieras desde el pie de página.{" "}
+                  Una cookie técnica recuerda tu elección. Solo si aceptas,
+                  medimos la audiencia de forma anónima. Puedes cambiarlo en el
+                  pie de página.{" "}
                   <Link
                     href="/cookies"
                     className="font-bold text-cloud underline underline-offset-4"
@@ -67,12 +66,12 @@ export function CookieConsent() {
               </div>
             </div>
             {/* Aceptar y Rechazar idénticos: misma forma, tamaño y color. */}
-            <div className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:items-center">
+            <div className="grid shrink-0 grid-cols-3 gap-2 lg:flex lg:items-center">
               <Button
                 variant="cloud"
                 size="lg"
                 onClick={() => saveConsent(false)}
-                className="lg:w-32"
+                className="px-2 lg:w-32"
               >
                 Rechazar
               </Button>
@@ -80,7 +79,7 @@ export function CookieConsent() {
                 variant="cloud"
                 size="lg"
                 onClick={() => saveConsent(true)}
-                className="lg:w-32"
+                className="px-2 lg:w-32"
               >
                 Aceptar
               </Button>
@@ -88,7 +87,7 @@ export function CookieConsent() {
                 variant="outline"
                 size="lg"
                 onClick={openCookieSettings}
-                className="col-span-2 sm:col-span-1 lg:w-32"
+                className="px-2 lg:w-32"
               >
                 Configurar
               </Button>

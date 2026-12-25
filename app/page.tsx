@@ -4,6 +4,7 @@ import { Faq } from "@/components/landing/faq"
 import { Hero } from "@/components/landing/hero"
 import { Mission } from "@/components/landing/mission"
 import { Principles } from "@/components/landing/principles"
+import { RatWalk } from "@/components/landing/rat-walk"
 import { Signup } from "@/components/landing/signup"
 import { WhyJoin } from "@/components/landing/why-join"
 
@@ -19,6 +20,8 @@ export default function Page() {
       <Mission />
       <Principles />
       <WhyJoin />
+      {/* Interludio visual, fuera del recuento de secciones. */}
+      <RatWalk />
       <Community />
       <EmailContent />
       <Faq />

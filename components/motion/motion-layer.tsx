@@ -95,6 +95,7 @@ export function MotionLayer() {
               aria: "none",
               type: "lines",
               mask: "lines",
+              linesClass: "split-line",
               autoSplit: true,
               onSplit(self) {
                 return gsap.from(self.lines, {

@@ -25,7 +25,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(245_245_245/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(245_245_245/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_70%_40%,black_10%,transparent_70%)] [background-size:72px_72px]"
       />
 
-      <div className="container-warf grid-warf relative items-center pt-12 pb-16 md:pt-16 lg:min-h-[calc(100svh-4.5rem)] lg:gap-y-8 lg:pt-8 lg:pb-10">
+      <div className="container-warf grid-warf relative items-center gap-y-8 pt-10 pb-14 md:pt-16 lg:min-h-[calc(100svh-4.5rem)] lg:gap-y-8 lg:pt-8 lg:pb-10">
         <div
           data-enter
           className="col-span-4 flex flex-col gap-6 md:col-span-8 lg:col-span-7"
@@ -49,10 +49,8 @@ export function Hero() {
             animales.
           </p>
           <p className="max-w-xl text-lg leading-relaxed text-cloud/80">
-            WARF parte de una idea sencilla: la conciencia surge de la vida, y
-            todo ser que siente merece respeto. Inscríbete con tu correo y
-            recibe información clara para entender a los animales y actuar con
-            criterio. Sin cuotas, sin pagos y sin obligaciones.
+            Todo ser que siente merece respeto. Recibe en tu correo información
+            clara para entender a los animales y actuar con criterio.
           </p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <Link
@@ -84,26 +82,28 @@ export function Hero() {
         </div>
 
         <div className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-8">
-          <HeroParticles className="aspect-[4/5]" />
+          <HeroParticles className="aspect-square lg:aspect-[4/5]" />
         </div>
 
-        <dl className="col-span-4 grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-8 lg:col-span-12">
+        <dl className="col-span-4 grid grid-cols-3 gap-2 sm:gap-3 md:col-span-8 lg:col-span-12">
           {facts.map((f) => (
             <div
               key={f.value}
-              className="neu-d spotlight flex items-baseline gap-3 rounded-2xl px-6 py-5"
+              className="neu-d spotlight rounded-2xl px-3.5 py-4 sm:px-6 sm:py-5"
             >
               <dt className="sr-only">{f.label}</dt>
-              <dd className="flex items-baseline gap-3">
+              <dd className="flex flex-col gap-x-3 gap-y-1 lg:flex-row lg:items-baseline">
                 <span
                   className={cn(
-                    "text-3xl font-black",
+                    "text-2xl font-black whitespace-nowrap sm:text-3xl",
                     f.value === "0 €" && "text-signal"
                   )}
                 >
                   {f.value}
                 </span>
-                <span className="text-cloud/80">{f.label}</span>
+                <span className="text-sm leading-snug text-cloud/80 sm:text-base">
+                  {f.label}
+                </span>
               </dd>
             </div>
           ))}

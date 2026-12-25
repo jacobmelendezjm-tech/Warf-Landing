@@ -27,3 +27,38 @@ export function validateEmail(
 export function validateConsent(value: unknown): string | null {
   return value === true || value === "yes" ? null : messages.consentMissing
 }
+
+/** Erratas habituales en dominios de correo → el dominio que se quería. */
+const TYPOS: Record<string, string> = {
+  "gmial.com": "gmail.com",
+  "gmai.com": "gmail.com",
+  "gmal.com": "gmail.com",
+  "gamil.com": "gmail.com",
+  "gnail.com": "gmail.com",
+  "gmail.con": "gmail.com",
+  "gmail.co": "gmail.com",
+  "hotmial.com": "hotmail.com",
+  "hotmai.com": "hotmail.com",
+  "hotmal.com": "hotmail.com",
+  "hotmail.con": "hotmail.com",
+  "outlok.com": "outlook.com",
+  "outlook.con": "outlook.com",
+  "yaho.com": "yahoo.com",
+  "yahoo.con": "yahoo.com",
+  "iclod.com": "icloud.com",
+  "icloud.con": "icloud.com",
+}
+
+/** Propone una corrección si el dominio parece una errata; si no, null. */
+export function suggestEmail(email: string): string | null {
+  const at = email.lastIndexOf("@")
+  if (at < 1) return null
+  const fix =
+    TYPOS[
+      email
+        .slice(at + 1)
+        .trim()
+        .toLowerCase()
+    ]
+  return fix ? `${email.slice(0, at).trim()}@${fix}` : null
+}

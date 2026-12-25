@@ -6,7 +6,7 @@ import { isCalm } from "@/lib/motion"
 
 import { AnimalFace, type AnimalHandle } from "./animal-face"
 
-/** El husky de las preguntas: se queda pensando cuando pasas por encima. */
+/** El zorro de las preguntas: se queda pensando cuando pasas por encima. */
 export function FaqPet() {
   const ref = React.useRef<AnimalHandle>(null)
 
@@ -20,7 +20,7 @@ export function FaqPet() {
       }}
       className="neu-d-sm grid size-16 shrink-0 place-items-center rounded-full"
     >
-      <AnimalFace ref={ref} kind="husky" size={52} />
+      <AnimalFace ref={ref} kind="zorro" size={46} />
     </span>
   )
 }

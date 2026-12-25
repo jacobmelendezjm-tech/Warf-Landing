@@ -162,7 +162,7 @@
     @apply text-sm font-bold tracking-[0.14em] uppercase;
   }
   .section-y {
-    @apply py-24 md:py-32;
+    @apply py-18 md:py-28;
   }
   /* Grano sutil de estudio sobre fotografías. */
   .photo-frame {
@@ -380,6 +380,15 @@
   100% { transform: translateX(100%); }
 }
 
+/* Líneas enmascaradas de los titulares (data-split): hueco para las letras
+   que bajan de la línea (g, j, p) y para las tildes de mayúscula, sin cambiar el interlineado. */
+.split-line {
+  padding-block: 0.14em 0.2em;
+}
+.split-line-mask {
+  margin-block: -0.14em -0.2em;
+}
+
 /* Movimiento reducido: sin grano animado ni inclinación. */
 html[data-motion="calm"] .grain { animation: none; }
 html[data-motion="calm"] .skeleton::before { animation: none; }
@@ -403,9 +412,9 @@ html.lenis { scroll-behavior: auto; }
    Estado por defecto = activo; html[data-motion="calm"] = calma.
    ------------------------------------------------------------------ */
 .motion-toggle {
-  --w: 7.75rem;
-  --h: 2.5rem;
-  --b: 3.25rem;
+  --w: 6.75rem;
+  --h: 2.125rem;
+  --b: 2.75rem;
   --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
   position: relative;
   display: inline-flex;
@@ -447,7 +456,7 @@ html.lenis { scroll-behavior: auto; }
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -459,8 +468,8 @@ html.lenis { scroll-behavior: auto; }
 .motion-toggle .mt-label-calm {
   left: 0.95rem;
   color: #fff;
-  opacity: 0.18;
-  filter: blur(0.8px);
+  opacity: 0;
+  filter: blur(2px);
 }
 .motion-toggle .mt-label-active {
   right: 0.95rem;
@@ -553,8 +562,8 @@ html[data-motion="calm"] .motion-toggle .mt-label-calm {
 }
 html[data-motion="calm"] .motion-toggle .mt-label-active {
   color: #fff;
-  opacity: 0.18;
-  filter: blur(0.8px);
+  opacity: 0;
+  filter: blur(2px);
 }
 html[data-motion="calm"] .motion-toggle .mt-bubble {
   transform: translateX(calc(var(--w) - var(--b) + 0.35rem));
@@ -607,4 +616,93 @@ section:has([data-signup="done"]) .signup-halo {
     rgb(220 38 38 / 0.2) 55%,
     transparent
   );
+}
+
+/* ------------------------------------------------------------------
+   El paseo de la rata (components/landing/rat-walk)
+   La escena se fija con sticky; en calma mide lo que ocupa y ya está.
+   ------------------------------------------------------------------ */
+.rat-walk {
+  position: relative;
+  height: 250svh;
+}
+.rat-stage {
+  --rat-x: 60%;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  /* Foco de estudio que acompaña a la rata. */
+  background:
+    radial-gradient(
+      48rem 26rem at var(--rat-x) 78%,
+      rgb(245 245 245 / 0.13),
+      transparent 70%
+    ),
+    radial-gradient(
+      30rem 14rem at var(--rat-x) 88%,
+      rgb(220 38 38 / 0.2),
+      transparent 72%
+    ),
+    #171717;
+}
+.rat-mover {
+  position: relative;
+  z-index: 1;
+  width: min(92vw, 46rem);
+  margin-bottom: -1.9%;
+  will-change: transform;
+}
+.rat-word {
+  opacity: 0.16;
+  transition:
+    opacity 500ms ease,
+    color 500ms ease,
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  translate: 0 0.08em;
+}
+.rat-word[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+.rat-ground {
+  height: clamp(4.5rem, 12svh, 8rem);
+  border-top: 1px solid rgb(245 245 245 / 0.28);
+  background: linear-gradient(rgb(245 245 245 / 0.05), transparent);
+}
+/* Huellas en Signal Red que van quedando detrás. */
+.rat-trail {
+  position: absolute;
+  inset-inline: 0;
+  bottom: clamp(1.4rem, 5svh, 3.2rem);
+  height: 2.25rem;
+  opacity: 0.9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' fill='%23dc2626'%3E%3Cg id='a'%3E%3Cellipse cx='16' cy='9' rx='5' ry='4'/%3E%3Ccircle cx='24' cy='4.5' r='1.7'/%3E%3Ccircle cx='26.5' cy='8' r='1.7'/%3E%3Ccircle cx='26' cy='12' r='1.7'/%3E%3Ccircle cx='22.5' cy='14.6' r='1.7'/%3E%3C/g%3E%3Cuse href='%23a' x='48' y='18'/%3E%3C/svg%3E")
+    repeat-x;
+}
+html[data-motion="calm"] .rat-walk {
+  height: auto;
+}
+html[data-motion="calm"] .rat-stage {
+  position: relative;
+  height: auto;
+  gap: 2rem;
+}
+html[data-motion="calm"] .rat-mover {
+  margin-inline: auto;
+}
+@media (max-width: 767px) {
+  .rat-walk {
+    height: 175svh;
+  }
+}
+
+/* Caras de animal (components/boop): escala con el hueco disponible. */
+@media (min-width: 640px) {
+  .pet-face {
+    scale: 1.35;
+  }
 }

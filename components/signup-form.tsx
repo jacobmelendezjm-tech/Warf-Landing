@@ -26,7 +26,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { consentText } from "@/lib/site"
-import { validateConsent, validateEmail } from "@/lib/validation"
+import { suggestEmail, validateConsent, validateEmail } from "@/lib/validation"
 
 const initialState: SignupState = { status: "idle" }
 
@@ -119,6 +119,7 @@ export function SignupForm() {
     }
   }
 
+  const suggestion = suggestEmail(email)
   const done = state.status === "success" || state.status === "exists"
 
   return (
@@ -126,7 +127,7 @@ export function SignupForm() {
       {/* Se asoma por el borde superior de la tarjeta (que es relative). */}
       <div className="pointer-events-auto absolute -top-11 right-6 sm:right-10">
         <div className="neu-d-sm grid size-[5.5rem] place-items-center rounded-full bg-obsidian">
-          <AnimalFace ref={petRef} kind="gato" size={80} />
+          <AnimalFace ref={petRef} kind="gato" size={64} />
         </div>
       </div>
       {/* Mensajes de estado anunciados a lectores de pantalla. */}
@@ -134,7 +135,7 @@ export function SignupForm() {
         ref={statusRef}
         tabIndex={-1}
         aria-live="polite"
-        className="outline-none"
+        className="outline-none empty:-mb-6"
       >
         {done ? (
           <div className="flex flex-col gap-4">
@@ -176,7 +177,7 @@ export function SignupForm() {
         noValidate
         aria-describedby="form-ayuda"
       >
-        <FieldGroup className="gap-7">
+        <FieldGroup className="gap-6">
           <Field data-invalid={Boolean(errors.email)}>
             <FieldLabel
               htmlFor="email"
@@ -233,47 +234,54 @@ export function SignupForm() {
               ) : null}
             </FieldError>
 
+            {/* ¿Errata en el dominio? Se propone, no se cambia solo. */}
+            {suggestion ? (
+              <p className="text-sm text-cloud/85">
+                ¿Querías escribir{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail(suggestion)
+                    setErrors((p) => ({ ...p, email: undefined }))
+                    emailRef.current?.focus()
+                  }}
+                  className="py-1 font-bold text-cloud underline underline-offset-4"
+                >
+                  {suggestion}
+                </button>
+                ?
+              </p>
+            ) : null}
+
             {/* Información básica de protección de datos, junto al campo. */}
             <div
               id="email-info"
-              className="flex gap-3 rounded-lg border border-border bg-white/[0.03] p-4 text-sm leading-relaxed text-muted-foreground"
+              className="flex gap-3 text-sm leading-relaxed text-muted-foreground"
             >
               <InfoIcon
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0 text-cloud"
               />
-              <div className="flex flex-col gap-1.5">
-                <p>
-                  <strong className="font-bold text-cloud">Para qué:</strong>{" "}
-                  solo para enviarte la información de WARF que aceptas recibir.
-                  Nunca lo vendemos ni lo cedemos.
-                </p>
-                <p>
-                  <strong className="font-bold text-cloud">Responsable:</strong>{" "}
-                  World Animals Rights Foundation (WARF).
-                </p>
-                <p>
-                  <strong className="font-bold text-cloud">
-                    Tus derechos:
-                  </strong>{" "}
-                  puedes acceder, corregir o borrar tu correo y retirar tu
-                  consentimiento cuando quieras, en{" "}
-                  <Link
-                    href="/baja"
-                    className="font-bold text-cloud underline underline-offset-4"
-                  >
-                    la página de baja
-                  </Link>{" "}
-                  o como explica la{" "}
-                  <Link
-                    href="/privacidad"
-                    className="font-bold text-cloud underline underline-offset-4"
-                  >
-                    Política de privacidad
-                  </Link>
-                  .
-                </p>
-              </div>
+              <p>
+                <strong className="font-bold text-cloud">Responsable:</strong>{" "}
+                World Animals Rights Foundation (WARF). Solo usaremos tu correo
+                para enviarte su información y no lo cederemos. Consulta tus
+                derechos en la{" "}
+                <Link
+                  href="/privacidad"
+                  className="font-bold text-cloud underline underline-offset-4"
+                >
+                  Política de privacidad
+                </Link>{" "}
+                o retira tu permiso en la{" "}
+                <Link
+                  href="/baja"
+                  className="font-bold text-cloud underline underline-offset-4"
+                >
+                  página de baja
+                </Link>
+                .
+              </p>
             </div>
           </Field>
 
@@ -348,7 +356,7 @@ export function SignupForm() {
               type="submit"
               size="xl"
               disabled={pending}
-              className="w-full sm:w-auto sm:self-start"
+              className="h-14 w-full"
             >
               {pending ? (
                 <>
@@ -367,7 +375,7 @@ export function SignupForm() {
               )}
             </Button>
             <p id="form-ayuda" className="text-sm text-muted-foreground">
-              Solo pedimos tu correo. Sin cuotas, sin pagos y sin compromisos.
+              Un correo al mes, como máximo.
             </p>
           </div>
         </FieldGroup>

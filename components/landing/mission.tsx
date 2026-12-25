@@ -48,10 +48,6 @@ export function Mission() {
             cuida de su grupo o un ciervo que se mantiene alerta viven su mundo
             a su manera, y esa experiencia merece consideración.
           </p>
-          <p>
-            Por eso nuestra misión tiene tres partes, y todas caben en un correo
-            que puedes leer con calma.
-          </p>
         </div>
 
         <div className="col-span-4 md:col-span-8 lg:col-span-12">
@@ -65,7 +61,7 @@ export function Mission() {
             <li
               key={p.title}
               data-tilt="7"
-              className="tilt neu-d spotlight flex flex-col gap-3 rounded-2xl p-7 md:p-8"
+              className="tilt neu-d spotlight flex flex-col gap-2 rounded-2xl p-5 md:gap-3 md:p-8"
             >
               <span className="tilt-pop flex items-center gap-3 text-sm font-bold text-cloud/60">
                 <span className="h-px w-6 bg-signal" aria-hidden="true" />0

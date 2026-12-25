@@ -8,7 +8,7 @@ const ManifestoPlayer = dynamic(() => import("./manifesto-player"), {
   loading: () => (
     <div
       aria-hidden="true"
-      className="skeleton aspect-video w-full rounded-2xl border border-border"
+      className="skeleton aspect-[1080/1240] w-full rounded-2xl border border-border md:aspect-[1920/900]"
     />
   ),
 })

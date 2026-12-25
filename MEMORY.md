@@ -1,7 +1,7 @@
 # MEMORY — WARF Landing
 
 Bitácora viva del proyecto. Quien retome el trabajo (persona o IA) debe leer esto primero.
-Se actualiza en cada avance. Última actualización: 2026-12-14.
+Se actualiza en cada avance. Última actualización: 2026-12-25.
 
 ## Qué es
 
@@ -120,3 +120,10 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
   3. FAQ: número por pregunta (rojo si está abierta), barra roja lateral en la abierta, brillo que sigue al cursor, respuesta que entra con fundido, y columna izquierda fija con tarjeta «¿Te queda otra duda?» y el husky de boopface que piensa al pasar (`components/boop/faq-pet.tsx`).
   4. Inscripción: fondo del ciervo con paralaje de ratón (`components/landing/signup-backdrop.tsx`, usa `translate` para no chocar con el paralaje de scroll de GSAP) y halo rojo `.signup-halo` que se enciende con el alta mediante `section:has([data-signup="done"])`.
   Verificado: tsc, eslint, axe sin fallos, 390 px sin desbordes, `npm run build`.
+- 2026-12-16: commit `120f686` (las cuatro mejoras) desplegado en Vercel (`dpl_EFNqbpac79Htgva4yGojpBDjsLur`, READY), aprobado por el usuario.
+- 2026-12-25: el usuario pide colores y aspecto de animal en los boopface, una rata como la del logo que camine con el scroll, y mejora general de UX/UI (autonomía total; la base de datos sigue siendo lo último). Hecho en localhost, **sin commit; pendiente de revisión**:
+  1. **Rata andante** (`components/landing/rat-walk.tsx`, `lib/rat-rig.ts`, piezas en `public/rat/` generadas con `scripts/rat-sprites.mjs`): interludio entre «Por qué unirse» y «Comunidad» (no cuenta como sección). Patas con cinemática inversa ligadas a la distancia, se gira al subir, olfatea al parar, deja huellas rojas y acaba con el gesto del logo. En calma es una imagen fija.
+  2. **Animales a color** (`components/boop/animal-parts.ts`): orejas, hocico, manchas y brillo dibujados dentro del SVG de boopface. Usa `view="2d"`, porque la vista 3D oculta ese SVG; versión de boopface fijada en `0.10.3`. La manada pasa del pie a «Comunidad», con 8 animales que «hablan» al tocarlos. FAQ = zorro; formulario = gato naranja.
+  3. **Arreglos**: letras y tildes cortadas en titulares (`.split-line`), franja vacía y pixelado del manifiesto (fotos `*-xl.webp` con `scripts/enhance-photos.mjs`; formato vertical en móvil), restos de «Calma» en el interruptor, sección activa del menú, desbordes a 320 y 768 px (menú hamburguesa hasta 1024 px).
+  4. **Recorrido**: CTA siempre en la cabecera móvil (interruptor dentro del menú), cookies más compactas, portada más corta, texto legal del formulario condensado junto al campo, sugerencia de erratas de correo (`suggestEmail`), menos mensajes repetidos.
+  Verificado: tsc, eslint, alta/duplicado/errores, 320–1440 px sin desbordes, axe sin fallos en calma (en activo solo avisa de contraste en palabras aún atenuadas por el scroll), `npm run build`.

@@ -84,7 +84,7 @@ export function WhyJoin() {
         <aside
           aria-label="Coste de la membresía"
           data-tilt="10"
-          className="tilt glass spotlight relative col-span-4 flex flex-col justify-between gap-10 overflow-hidden rounded-2xl p-8 md:col-span-6 lg:sticky lg:top-32 lg:col-span-4 lg:col-start-9 lg:self-start"
+          className="tilt glass spotlight relative col-span-4 flex flex-col justify-between gap-10 overflow-hidden rounded-2xl p-8 md:col-span-6 lg:sticky lg:top-28 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:self-start"
         >
           {/* Resplandor rojo contenido: el acento ocupa solo este punto. */}
           <div
@@ -97,8 +97,7 @@ export function WhyJoin() {
             </p>
             <p className="text-2xl font-bold">de cuota obligatoria</p>
             <p className="leading-relaxed text-cloud/80">
-              Ni ahora ni más adelante. La membresía de la comunidad es abierta
-              y gratuita, sin letra pequeña.
+              Ni ahora ni más adelante. Sin letra pequeña.
             </p>
           </div>
           <Link

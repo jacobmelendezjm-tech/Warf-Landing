@@ -8,9 +8,9 @@ import {
   useVideoConfig,
 } from "remotion"
 
-import ciervo from "@/public/photos/ciervo.webp"
-import lobo from "@/public/photos/lobo.webp"
-import rata from "@/public/photos/rata.webp"
+import ciervo from "@/public/photos/ciervo-xl.webp"
+import lobo from "@/public/photos/lobo-xl.webp"
+import rata from "@/public/photos/rata-xl.webp"
 
 /**
  * Manifiesto de WARF: cuatro escenas de tipografía en movimiento sobre la
@@ -26,7 +26,9 @@ export const MANIFESTO = {
   fps: 30,
   durationInFrames: 300,
   width: 1920,
-  height: 1080,
+  height: 900,
+  /** Formato alto para móvil: el texto se lee sin ampliar. */
+  portrait: { width: 1080, height: 1240 },
 } as const
 
 const SCENE = 75
@@ -113,6 +115,8 @@ function PhotoScene({
         style={{
           position: "absolute",
           inset: "-4%",
+          // Tailwind limita las imágenes al 100 %: aquí deben desbordar.
+          maxWidth: "none",
           width: "108%",
           height: "108%",
           objectFit: "cover",
@@ -136,7 +140,7 @@ function PhotoScene({
       <AbsoluteFill
         style={{
           justifyContent: "center",
-          padding: "0 140px",
+          padding: "0 7.3%",
           gap: 8,
           translate: `${pointer.x * 10}px ${pointer.y * 6}px`,
           // El texto sale antes del fundido para no solaparse con el siguiente.
@@ -225,7 +229,16 @@ function Line({
       }}
     >
       {words.map((w, i) => (
-        <span key={i} style={{ overflow: "hidden", display: "inline-block" }}>
+        <span
+          key={i}
+          style={{
+            overflow: "hidden",
+            display: "inline-block",
+            // Hueco para g, j, p bajo la máscara.
+            paddingBottom: "0.2em",
+            marginBottom: "-0.2em",
+          }}
+        >
           <span
             style={{
               display: "inline-block",
@@ -233,7 +246,7 @@ function Line({
               translate: `0 ${interpolate(
                 frame,
                 [delay + i * 3, delay + i * 3 + 16],
-                [110, 0],
+                [125, 0],
                 {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
@@ -272,7 +285,7 @@ function Closing({ pointer }: { pointer: { x: number; y: number } }) {
         }}
       />
       <AbsoluteFill
-        style={{ justifyContent: "center", padding: "0 140px", gap: 8 }}
+        style={{ justifyContent: "center", padding: "0 7.3%", gap: 8 }}
       >
         <Eyebrow index={3} />
         <Line text="Todo ser que siente" delay={10} bold />
@@ -290,8 +303,8 @@ function Progress() {
     <div
       style={{
         position: "absolute",
-        left: 140,
-        right: 140,
+        left: "7.3%",
+        right: "7.3%",
         bottom: 70,
         height: 3,
         backgroundColor: "rgba(245,245,245,0.15)",

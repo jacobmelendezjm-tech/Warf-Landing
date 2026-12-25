@@ -23,19 +23,16 @@ export function Signup() {
                 Únete a <span className="text-signal">WARF.</span>
               </>
             }
-            lead="Deja tu correo y recibe información para defender la vida consciente. Es gratis, es voluntario y puedes irte cuando quieras."
+            lead="Deja tu correo y recibe información para defender la vida consciente. Es voluntario y puedes irte cuando quieras."
           />
         </div>
 
         <div className="relative col-span-4 mt-10 md:col-span-8 lg:col-span-6 lg:col-start-7 lg:mt-0">
           {/* Halo rojo: tenue siempre; se enciende al completar el alta. */}
-          <div
-            aria-hidden="true"
-            className="signup-halo"
-          />
+          <div aria-hidden="true" className="signup-halo" />
           <div className="glass relative rounded-2xl p-6 sm:p-8 lg:p-10">
             <h3 className="mb-2 text-2xl">Recibe información de WARF</h3>
-            <p className="mb-8 leading-relaxed text-cloud/80">
+            <p className="mb-6 leading-relaxed text-cloud/80">
               Un solo campo y una casilla. Tardas menos de un minuto.
             </p>
             <SignupForm />

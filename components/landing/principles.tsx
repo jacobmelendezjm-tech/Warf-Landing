@@ -20,8 +20,8 @@ const principles = [
   },
   {
     icon: UsersIcon,
-    title: "Comunidad sin cuotas ni presión",
-    text: "Formar parte de WARF no cuesta dinero ni exige nada a cambio.",
+    title: "Comunidad sin presión",
+    text: "Formar parte de WARF no exige nada a cambio.",
     example:
       "No te pediremos donaciones en cada correo ni te haremos sentir culpable por no hacer más. Participas como y cuando quieras.",
   },

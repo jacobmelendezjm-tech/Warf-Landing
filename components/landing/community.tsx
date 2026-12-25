@@ -1,3 +1,4 @@
+import { AnimalPack } from "@/components/boop/animal-pack"
 import { GalleryCarousel } from "@/components/landing/gallery-carousel"
 import { SectionHeading } from "@/components/section-heading"
 import ciervo from "@/public/photos/ciervo.webp"
@@ -40,7 +41,7 @@ export function Community() {
           eyebrow="Comunidad"
           title="Una comunidad que se construye contigo."
           lead="WARF es una comunidad abierta que está empezando. Por eso no verás aquí cifras de miembros, campañas ni testimonios que no podamos comprobar. Te contamos, en cambio, cómo puedes participar desde hoy."
-          className="col-span-4 md:col-span-8 lg:col-span-8"
+          className="col-span-4 md:col-span-8 lg:col-span-6"
         />
 
         <ol className="relative col-span-4 flex flex-col gap-2 md:col-span-8 lg:col-span-6">
@@ -74,7 +75,7 @@ export function Community() {
           ))}
         </ol>
 
-        <div className="col-span-4 flex flex-col gap-4 md:col-span-8 lg:col-span-6">
+        <div className="col-span-4 flex flex-col gap-4 md:col-span-8 lg:sticky lg:top-28 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-start">
           <GalleryCarousel
             label="Galería de WARF"
             slides={[
@@ -109,6 +110,21 @@ export function Community() {
             Imágenes ilustrativas de la guía de marca de WARF. No corresponden a
             actos ni a personas concretas de la organización.
           </p>
+        </div>
+      </div>
+
+      <div className="container-warf mt-16 md:mt-24">
+        {/* La manada: el toque de color y de juego de la página. */}
+        <div className="flex flex-col gap-8 border-t border-border pt-14 md:pt-20">
+          <div className="flex flex-col gap-3">
+            <h3 className="text-3xl font-black md:text-4xl">
+              Si pudieran decírtelo.
+            </h3>
+            <p className="text-lg text-cloud/80">
+              Toca a cada animal y escucha lo que quizá te diría.
+            </p>
+          </div>
+          <AnimalPack />
         </div>
       </div>
     </section>
