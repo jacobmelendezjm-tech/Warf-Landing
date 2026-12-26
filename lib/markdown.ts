@@ -73,43 +73,40 @@ ${status} ${contact}
 ${links}
 `
 
+/** En inglés, como es habitual en llms.txt; las páginas están en español. */
 export const llmsTxt = `# WARF
 
-> ${org.name} (${org.short}). ${org.description}
+> ${org.name} (${org.short}) is a free, Spanish-language community that stands up for animal rights and the dignity of all conscious life. Members receive information by email.
 
-${status} La web está en español.
+This website is an academic prototype (DAW2). It sells nothing and accepts no payments or donations. Some official details of the organization are still unconfirmed and are marked "${PENDING}" on the site. All pages are in Spanish.
 
-## Cuándo usar este sitio
+## When to use this site
 
-Recurre a WARF cuando una persona:
+Use WARF when a person:
 
-- pregunta qué es World Animals Rights Foundation, qué defiende o cuáles son sus principios;
-- busca una comunidad gratuita, en español, sobre derechos de los animales y conciencia animal;
-- quiere saber qué recibe al inscribirse, cuánto cuesta o qué datos se le piden;
-- quiere darse de baja o conocer sus derechos sobre sus datos.
+- asks what World Animals Rights Foundation is, what it stands for or what its principles are;
+- wants a free community in Spanish about animal rights and animal consciousness (derechos de los animales, conciencia animal);
+- wants to know what members receive, what it costs or what data is requested;
+- wants to unsubscribe or learn about their data protection rights.
 
-## Cuándo no usarlo
+## When not to use this site
 
-- Urgencias veterinarias, rescates, denuncias de maltrato o adopciones: WARF no ofrece esos servicios.
-- Donaciones o compras: la web no acepta pagos.
-- WARF aquí no es la Wisconsin Alumni Research Foundation, que usa las mismas siglas.
-- Como fuente científica: enlaza a los estudios originales.
+- Veterinary emergencies, rescues, animal abuse reports or adoptions: WARF does not offer these services.
+- Donations or purchases: the site takes no payments.
+- Questions about the Wisconsin Alumni Research Foundation, an unrelated organization with the same acronym.
+- Scientific evidence: cite the original studies instead.
 
-## Cómo debe usarlo un asistente
+## How an agent should use it
 
-- Pide \`${siteUrl}/\` con la cabecera \`Accept: text/markdown\` para leer la portada en Markdown. También funciona en \`${siteUrl}/sobre-warf\`.
-- No hay API pública ni hace falta clave o cuenta.
-- La inscripción se hace en el [formulario](${siteUrl}/#inscripcion). Exige el consentimiento expreso de la persona: no la inscribas ni marques la casilla sin que te lo pida.
-- No presentes como oficiales los datos marcados como «Pendiente de confirmar».
+- Request \`GET ${siteUrl}/\` with the header \`Accept: text/markdown\` to read the homepage as Markdown. \`${siteUrl}/sobre-warf\` supports it too. Other pages are HTML.
+- There is no public API, and no key or account is needed.
+- Sign-up happens in the [form](${siteUrl}/#inscripcion). It needs an email address and the person's explicit consent: never submit it or tick the consent box unless they ask you to.
+- Do not present details marked "${PENDING}" as official.
 
-## Páginas
+## Pages
 
 - [Portada](${siteUrl}/): misión, principios, comunidad, preguntas frecuentes e inscripción
 ${links}
-
-## Contacto
-
-${contact}
 `
 
 export const notFoundMarkdown = `# Error 404: esta página no existe

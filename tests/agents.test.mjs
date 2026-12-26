@@ -118,5 +118,7 @@ test("robots.txt y llms.txt orientan a buscadores y asistentes", async () => {
   assert.equal(llms.status, 200)
   const text = await llms.text()
   assert.match(text, /^# WARF\n\n> /)
-  assert.match(text, /## Cuándo usar este sitio/)
+  for (const title of ["When to use", "When not to use", "How an agent should"])
+    assert.ok(text.includes(`\n## ${title}`), title)
+  assert.match(text, /Accept: text\/markdown/)
 })
