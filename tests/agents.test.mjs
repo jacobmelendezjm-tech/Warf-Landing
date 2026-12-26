@@ -122,3 +122,39 @@ test("robots.txt y llms.txt orientan a buscadores y asistentes", async () => {
     assert.ok(text.includes(`\n## ${title}`), title)
   assert.match(text, /Accept: text\/markdown/)
 })
+
+// `next dev` no comprime por adelantado: solo se prueba la versión compilada.
+test("la primera carga es ligera y llega en gzip", async (t) => {
+  const encoding = "gzip, deflate, br, zstd"
+  const page = await fetch(base, {
+    headers: { accept: "text/html", "accept-encoding": encoding },
+  })
+  const html = await page.text()
+  if (/hmr-client|_next\/static\/development|\[turbopack\]/.test(html))
+    return t.skip("servidor de desarrollo")
+  assert.equal(page.headers.get("content-encoding"), "gzip")
+  assert.match(html, /<\/html>/)
+
+  const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map((m) => m[0])
+  const scripts = tags.filter((s) => /\ssrc=/.test(s) && !/nomodule/i.test(s))
+  const styles = tags.filter((s) => /rel="stylesheet"/.test(s))
+  assert.ok(scripts.length <= 3, `${scripts.length} archivos de código`)
+  assert.ok(styles.length <= 2, `${styles.length} archivos de estilos`)
+  for (const tag of [...scripts, ...styles]) {
+    const path = tag.match(/(?:src|href)="([^"]+)"/)[1]
+    const file = await fetch(new URL(path, base), {
+      headers: { "accept-encoding": encoding },
+    })
+    assert.equal(file.status, 200, path)
+    assert.equal(file.headers.get("content-encoding"), "gzip", path)
+    assert.match(file.headers.get("cache-control"), /immutable/)
+    // Comprimido una sola vez: al abrirlo se lee código, no bytes sueltos.
+    assert.match(await file.text(), /^[\x20-\x7e\s]{40}/, path)
+  }
+  // Quien no acepta gzip recibe la página sin comprimir.
+  const plain = await fetch(base, {
+    headers: { accept: "text/html", "accept-encoding": "identity" },
+  })
+  assert.equal(plain.headers.get("content-encoding"), null)
+  assert.match(await plain.text(), /<\/html>/)
+})
