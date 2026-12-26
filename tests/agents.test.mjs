@@ -148,7 +148,9 @@ test("la primera carga es ligera y llega en gzip", async (t) => {
   assert.ok(css.length > 50_000, `solo ${css.length} de estilos`)
   assert.doesNotMatch(css, /url\(["']?\.\.?\//, "dirección relativa")
   const files = JSON.parse(
-    html.match(/\}\)\((\["\/_next[^\]]+\])\)<\/script>/)[1]
+    html.match(
+      /\}\)\((\["\/_next[^\]]+\]),\["\/_next[^\]]+\.css"\]\)<\/script>/
+    )[1]
   )
   assert.ok(files.length >= 2 && files.length <= 3, files.join())
   const own = [...css.matchAll(/url\(["']?(\/_next\/[^"')]+)/g)].map(

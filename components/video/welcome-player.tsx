@@ -30,6 +30,7 @@ export default function WelcomePlayer({ variant }: WelcomeProps) {
         autoPlay={!reduced}
         initialFrame={reduced ? WELCOME.durationInFrames - 1 : 0}
         loop={false}
+        initiallyMuted // no tiene audio
         controls={false}
         clickToPlay={false}
         doubleClickToFullscreen={false}

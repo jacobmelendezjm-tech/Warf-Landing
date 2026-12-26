@@ -117,6 +117,7 @@ export default function ManifestoPlayer() {
           compositionWidth={size.width}
           compositionHeight={size.height}
           initialFrame={reduced ? 60 : 0}
+          initiallyMuted // no tiene audio
           controls={reduced === true}
           clickToPlay={reduced === true}
           doubleClickToFullscreen={false}

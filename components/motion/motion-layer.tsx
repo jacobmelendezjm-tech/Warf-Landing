@@ -21,8 +21,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
  * `data-*`; aquí se les da vida. Sin JavaScript, o en calma (interruptor de
  * la cabecera o «reducir movimiento» del sistema), no se aplica nada: el contenido se ve completo y estático.
  *
- *   data-split[="load"]   titular que aparece línea a línea (al entrar / al cargar)
- *   data-enter            hijos de la portada que entran una vez al cargar
+ *   data-split            titular que aparece línea a línea al entrar
  *   data-words            párrafo que se ilumina palabra a palabra con el scroll
  *   data-expand           marco de foto que se abre a todo el ancho con el scroll
  *   data-parallax="0.2"   capa que se desplaza a otra velocidad dentro de su marco
@@ -76,25 +75,14 @@ export function MotionLayer() {
           const q = <T extends Element = HTMLElement>(sel: string) =>
             gsap.utils.toArray<T>(sel)
 
-          /* Portada: entrada única al cargar. */
-          q("[data-enter]").forEach((group) => {
-            // El titular tiene su propia entrada (data-split="load").
-            const items = Array.from(group.children).filter(
-              (c) => !c.hasAttribute("data-split")
-            )
-            gsap.from(items, {
-              y: 28,
-              autoAlpha: 0,
-              duration: 1.1,
-              ease: "expo.out",
-              stagger: 0.09,
-              delay: 0.35,
-            })
-          })
+          // Se prepara por tandas cortas, de arriba abajo: hacerlo todo de golpe
+          // dejaría la página sin responder un momento.
+          const jobs: Array<() => void> = []
+          const each = (sel: string, setup: (el: HTMLElement) => void) =>
+            q(sel).forEach((el) => jobs.push(() => setup(el)))
 
           /* Titulares línea a línea, con máscara. */
-          q("[data-split]").forEach((el) => {
-            const onLoad = el.dataset.split === "load"
+          each("[data-split]", (el) => {
             SplitText.create(el, {
               aria: "none",
               type: "lines",
@@ -107,24 +95,21 @@ export function MotionLayer() {
                   duration: 1.15,
                   ease: "expo.out",
                   stagger: 0.09,
-                  delay: onLoad ? 0.15 : 0,
-                  scrollTrigger: onLoad
-                    ? undefined
-                    : { trigger: el, start: "top 88%", once: true },
+                  scrollTrigger: { trigger: el, start: "top 88%", once: true },
                 })
               },
             })
           })
 
           /* Párrafo que se ilumina palabra a palabra. */
-          q("[data-words]").forEach((el) => {
+          each("[data-words]", (el) => {
             const split = SplitText.create(el, {
               aria: "none",
               type: "words",
             })
             gsap.fromTo(
               split.words,
-              { opacity: 0.18 },
+              { opacity: 0.6 },
               {
                 opacity: 1,
                 ease: "none",
@@ -140,7 +125,7 @@ export function MotionLayer() {
           })
 
           /* Foto que se abre a todo el ancho. */
-          q("[data-expand]").forEach((el) => {
+          each("[data-expand]", (el) => {
             // data-expand="clip": solo recorta el marco (p. ej. un vídeo).
             const img =
               el.dataset.expand === "clip" ? null : el.querySelector("img")
@@ -162,7 +147,7 @@ export function MotionLayer() {
           })
 
           /* Capas con parallax dentro de su marco. */
-          q("[data-parallax]").forEach((el) => {
+          each("[data-parallax]", (el) => {
             const speed = parseFloat(el.dataset.parallax || "0.15")
             gsap.fromTo(
               el,
@@ -181,7 +166,7 @@ export function MotionLayer() {
           })
 
           /* Objeto en perspectiva que gira mientras pasa. */
-          q("[data-float3d]").forEach((el) => {
+          each("[data-float3d]", (el) => {
             gsap.fromTo(
               el,
               { rotateX: 16, rotateY: -18, rotateZ: 2, y: 50 },
@@ -203,7 +188,7 @@ export function MotionLayer() {
 
           /* Tarjetas apiladas: la anterior se aleja al llegar la siguiente. */
           if (desktop) {
-            q("[data-stack]").forEach((list) => {
+            each("[data-stack]", (list) => {
               const cards = Array.from(list.children) as HTMLElement[]
               cards.forEach((card, i) => {
                 const next = cards[i + 1]
@@ -228,7 +213,7 @@ export function MotionLayer() {
           }
 
           /* Línea de progreso y pasos activos. */
-          q("[data-progress]").forEach((el) => {
+          each("[data-progress]", (el) => {
             gsap.fromTo(
               el,
               { scaleY: 0 },
@@ -244,7 +229,7 @@ export function MotionLayer() {
               }
             )
           })
-          q("[data-step]").forEach((el) => {
+          each("[data-step]", (el) => {
             ScrollTrigger.create({
               trigger: el,
               start: "top 62%",
@@ -254,7 +239,7 @@ export function MotionLayer() {
           })
 
           /* Trazos que se dibujan. */
-          q("[data-draw]").forEach((list) => {
+          each("[data-draw]", (list) => {
             const paths = list.querySelectorAll<SVGGeometryElement>(
               "svg path, svg polyline, svg line"
             )
@@ -331,6 +316,19 @@ export function MotionLayer() {
               })
             })
           }
+
+          let timer = 0
+          const run = () => {
+            const start = performance.now()
+            // ctx.add: así también se deshacen al desmontar.
+            ctx.add(() => {
+              while (jobs.length && performance.now() - start < 8)
+                jobs.shift()!()
+            })
+            if (jobs.length) timer = window.setTimeout(run, 0)
+          }
+          timer = window.setTimeout(run, 0)
+          cleanups.push(() => window.clearTimeout(timer))
 
           return () => cleanups.forEach((fn) => fn())
         }

@@ -38,8 +38,7 @@ export function Hero() {
           </div>
           <h1
             id="portada-titulo"
-            data-split="load"
-            className="text-5xl leading-[0.98] sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]"
+            className="text-5xl leading-[1.07] sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]"
           >
             La vida consciente merece{" "}
             <span className="text-signal">dignidad.</span>

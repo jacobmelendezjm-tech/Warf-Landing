@@ -15,8 +15,10 @@ const FILE = /^_next\/static\/(?:[\w~-]+\/)*[\w.~-]+\.(js|css)$/
 /**
  * Pide el código cuando la página ya ha cargado, o antes si alguien la toca.
  * La portada se ve entera sin él: solo añade movimiento e interacción.
+ * Los enlaces de estilos van desactivados (no se descargan): son la señal de
+ * que ya están en la página. Sin ella React los pide otra vez y la congela.
  */
-const LOADER = `(files=>{let done;const events=["pointerdown","pointermove","touchstart","keydown","wheel","scroll"];const start=()=>{if(done)return;done=1;events.forEach(e=>removeEventListener(e,start,true));files.forEach(src=>{const s=document.createElement("script");s.src=src;document.head.append(s)})};events.forEach(e=>addEventListener(e,start,{capture:true,passive:true}));const idle=()=>window.requestIdleCallback?requestIdleCallback(start,{timeout:500}):setTimeout(start,100);document.readyState==="complete"?idle():addEventListener("load",idle,{once:true})})`
+const LOADER = `((files,styles)=>{let done;const events=["pointerdown","pointermove","touchstart","keydown","wheel","scroll"];const start=()=>{if(done)return;done=1;styles.forEach(href=>{const l=document.createElement("link");l.setAttribute("disabled","");l.rel="stylesheet";l.dataset.precedence="next";l.setAttribute("href",href);document.head.append(l)});events.forEach(e=>removeEventListener(e,start,true));files.forEach(src=>{const s=document.createElement("script");s.async=true;s.src=src;document.head.append(s)})};events.forEach(e=>addEventListener(e,start,{capture:true,passive:true}));const idle=()=>window.requestIdleCallback?requestIdleCallback(start,{timeout:500}):setTimeout(start,100);document.readyState==="complete"?idle():addEventListener("load",idle,{once:true})})`
 
 /** Mete los estilos en la página y deja el código para después de cargar. */
 async function lighten(html: string, read: (path: string) => Promise<string>) {
@@ -52,7 +54,7 @@ async function lighten(html: string, read: (path: string) => Promise<string>) {
     )
   const end = page.lastIndexOf("</body>")
   if (end < 0 || !files.length) throw new Error("portada inesperada")
-  return `${page.slice(0, end)}<script>${LOADER}(${JSON.stringify(files)})</script>${page.slice(end)}`
+  return `${page.slice(0, end)}<script>${LOADER}(${JSON.stringify(files)},${JSON.stringify([...styles.keys()])})</script>${page.slice(end)}`
 }
 
 export default async function handler(
