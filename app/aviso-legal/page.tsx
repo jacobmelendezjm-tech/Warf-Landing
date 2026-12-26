@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { ControllerTable, LegalPage } from "@/components/legal-page"
+import { MODEL_CREDITS } from "@/lib/beasts"
 
 export const metadata: Metadata = {
   title: "Aviso legal",
@@ -52,6 +53,29 @@ export default function Page() {
         El logotipo no debe estirarse, rotarse, contornearse ni recolorearse,
         tal como establece la guía de marca.
       </p>
+      <p>
+        Los animales que caminan por la web son modelos en 3D animados y
+        pintados por WARF a partir de estas obras, publicadas con licencia{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/deed.es"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Creative Commons Atribución 4.0
+        </a>
+        :
+      </p>
+      <ul>
+        {MODEL_CREDITS.map((c) => (
+          <li key={c.url}>
+            {c.animal}:{" "}
+            <a href={c.url} target="_blank" rel="noopener noreferrer">
+              «{c.title}»
+            </a>
+            , de {c.author}. Modificado: esqueleto, movimiento, pelaje y luz.
+          </li>
+        ))}
+      </ul>
 
       <h2>5. Responsabilidad</h2>
       <p>

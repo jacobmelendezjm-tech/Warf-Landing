@@ -30,7 +30,7 @@ export default function ManifestoPlayer() {
   const playerRef = React.useRef<PlayerRef>(null)
   const pinRef = React.useRef<HTMLDivElement>(null)
   const [pointer, setPointer] = React.useState({ x: 0, y: 0 })
-  // null hasta hidratar; true = calma (interruptor o sistema).
+  // null hasta hidratar; true = calma (la pide el sistema).
   const reduced = useCalm()
   const portrait = React.useSyncExternalStore(
     onNarrowChange,
@@ -107,7 +107,7 @@ export default function ManifestoPlayer() {
 
   return (
     <div ref={pinRef} className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-border shadow-[0_50px_100px_-40px_rgb(0_0_0/0.9)]">
+      <div className="overflow-hidden rounded-2xl border border-border shadow-[0_50px_100px_-40px_var(--glass-shade)]">
         <Player
           ref={playerRef}
           component={Manifesto}

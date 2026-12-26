@@ -94,7 +94,7 @@ export function UnsubscribeForm() {
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? "baja-error" : undefined}
-              className="h-13 rounded-lg border-input bg-white/5 px-4 text-base md:text-base"
+              className="h-13 rounded-lg border-input bg-cloud/5 px-4 text-base md:text-base"
             />
             <FieldError
               id="baja-error"

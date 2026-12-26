@@ -44,6 +44,7 @@ export function SmartImage({
       >
         <Image
           ref={ref}
+          quality={90}
           {...props}
           alt={alt}
           onLoad={(e) => {

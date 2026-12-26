@@ -1,11 +1,10 @@
-import { TigerWalk, WolfWalk } from "@/components/landing/beast-walk"
+import { RatWalk, TigerWalk, WolfWalk } from "@/components/landing/beast-walk"
 import { Community } from "@/components/landing/community"
 import { EmailContent } from "@/components/landing/email-content"
 import { Faq } from "@/components/landing/faq"
 import { Hero } from "@/components/landing/hero"
 import { Mission } from "@/components/landing/mission"
 import { Principles } from "@/components/landing/principles"
-import { RatWalk } from "@/components/landing/rat-walk"
 import { Signup } from "@/components/landing/signup"
 import { WhyJoin } from "@/components/landing/why-join"
 

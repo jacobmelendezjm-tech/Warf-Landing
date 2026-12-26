@@ -7,7 +7,7 @@ import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { buttonVariants } from "@/components/ui/button"
 import { navLinks } from "@/lib/site"
-import { MotionToggle } from "@/components/motion/motion-toggle"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
 export function SiteHeader() {
@@ -70,7 +70,7 @@ export function SiteHeader() {
   return (
     <header
       data-scrolled={scrolled || undefined}
-      className="sticky top-0 z-40 border-b border-transparent bg-obsidian/70 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color] duration-500 data-scrolled:border-border data-scrolled:bg-obsidian/90"
+      className="sticky top-0 z-40 border-b border-transparent bg-obsidian/70 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color] duration-500 data-scrolled:border-border data-scrolled:bg-obsidian/95"
     >
       <span
         ref={barRef}
@@ -118,7 +118,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-3 sm:gap-5">
           <div className="hidden sm:flex">
-            <MotionToggle />
+            <ThemeToggle />
           </div>
           <Link
             href="/#inscripcion"
@@ -156,8 +156,8 @@ export function SiteHeader() {
       >
         <ul className="container-warf flex flex-col py-4">
           <li className="mb-2 flex items-center justify-between border-b border-border pb-4 sm:hidden">
-            <span className="text-cloud/80">Animaciones</span>
-            <MotionToggle />
+            <span className="text-cloud/80">Apariencia</span>
+            <ThemeToggle />
           </li>
           {navLinks.map((l) => (
             <li key={l.href}>

@@ -63,7 +63,7 @@ export function AnimalPack({ className }: { className?: string }) {
             >
               <span
                 aria-hidden="true"
-                className="absolute -top-10 left-1/2 hidden size-5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-cloud/15 bg-[#1d1d1d] group-aria-pressed/pet:lg:block"
+                className="absolute -top-10 left-1/2 hidden size-5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-cloud/15 bg-[#1d1d1d] in-data-[theme=light]:bg-[#ebebeb] group-aria-pressed/pet:lg:block"
               />
               <span className="grid aspect-square w-full max-w-28 place-items-center transition-transform duration-500 ease-out group-hover/pet:-translate-y-1.5 group-aria-pressed/pet:-translate-y-1.5">
                 <AnimalFace

@@ -59,7 +59,7 @@ export function Community() {
             <li
               key={s.title}
               data-step
-              className="group/step relative flex gap-6 rounded-xl p-5 transition-colors duration-500 md:p-6 [&.is-active]:bg-white/[0.035]"
+              className="group/step relative flex gap-6 rounded-xl p-5 transition-colors duration-500 md:p-6 [&.is-active]:bg-cloud/[0.045]"
             >
               <span
                 aria-hidden="true"

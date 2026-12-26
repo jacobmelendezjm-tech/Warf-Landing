@@ -22,7 +22,7 @@ export function Hero() {
       {/* Retícula técnica muy tenue: profundidad sin añadir color. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(245_245_245/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(245_245_245/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_70%_40%,black_10%,transparent_70%)] [background-size:72px_72px]"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(var(--tone)/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--tone)/0.045)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_70%_40%,black_10%,transparent_70%)] [background-size:72px_72px]"
       />
 
       <div className="container-warf grid-warf relative items-center gap-y-8 pt-10 pb-14 md:pt-16 lg:min-h-[calc(100svh-4.5rem)] lg:gap-y-8 lg:pt-8 lg:pb-10">

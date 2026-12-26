@@ -1,109 +1,8 @@
 "use client"
 
-import {
-  BEASTS,
-  BOXES,
-  GROUND,
-  LEG_BOXES,
-  LEG_NAMES,
-  LEG_PARTS,
-  poseBeast,
-  tailBox,
-  type BeastName,
-  type Box,
-  type LegName,
-} from "@/lib/beast-rig"
-import { STRIDE, VIEW as TIGER_VIEW } from "@/lib/tiger-rig"
+import { RAT, TIGER, WOLF } from "@/lib/beasts"
 
-import { TigerPhoto, rigTigerPhoto } from "./tiger-photo"
-import { WalkScene, setTransforms, type WalkState } from "./walk-scene"
-
-const VIEW: [number, number, number, number] = [-50, 40, 950, 496]
-const PIECES = {
-  hind: ["thigh", "shank", "hock", "paw"],
-  fore: ["arm", "forearm", "wrist", "paw"],
-}
-
-const rigFor = (beast: BeastName) => (svg: Element) => {
-  const move = setTransforms(svg)
-  return (state: WalkState) => {
-    const p = poseBeast(beast, state)
-    move("body", p.body)
-    move("neck", p.neck)
-    move("head", p.head)
-    move("jaw", p.jaw)
-    p.tail.forEach((t, i) => move(`tail${i}`, t))
-    for (const l of LEG_NAMES)
-      for (const k of LEG_PARTS) move(`${l}-${k}`, p.legs[l][k])
-  }
-}
-
-/** El dibujo articulado; las piezas salen de scripts/beast-sprites.mjs. */
-function Beast({ beast, rest }: { beast: BeastName; rest: WalkState }) {
-  const p = poseBeast(beast, rest)
-  const piece = (name: string, [x, y, width, height]: Box) => (
-    <image
-      href={`/${beast}/${name}.webp`}
-      x={x}
-      y={y}
-      width={width}
-      height={height}
-    />
-  )
-  const leg = (name: LegName) => {
-    const names = name.startsWith("hind") ? PIECES.hind : PIECES.fore
-    const far = name.endsWith("Far") ? "-far" : ""
-    return LEG_PARTS.map((k, i) => (
-      <g key={k} data-part={`${name}-${k}`} transform={p.legs[name][k]}>
-        {piece(names[i] + far, LEG_BOXES[names[i]])}
-      </g>
-    )).reverse()
-  }
-  return (
-    <>
-      <defs>
-        <radialGradient id={`${beast}-shadow`}>
-          <stop offset="0" stopColor="#000" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#000" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse
-        cx="450"
-        cy={GROUND}
-        rx="350"
-        ry="17"
-        fill={`url(#${beast}-shadow)`}
-      />
-      {leg("hindFar")}
-      {leg("foreFar")}
-      {p.tail
-        .map((t, i) => (
-          <g key={i} data-part={`tail${i}`} transform={t}>
-            {piece(`tail${i}`, tailBox(beast))}
-          </g>
-        ))
-        .reverse()}
-      <g data-part="body" transform={p.body}>
-        {piece("body", BOXES.body)}
-      </g>
-      {leg("hindNear")}
-      <g data-part="neck" transform={p.neck}>
-        {piece("neck", BOXES.neck)}
-        <g data-part="head" transform={p.head}>
-          <g data-part="jaw" transform={p.jaw}>
-            {piece("jaw", BOXES.jaw)}
-          </g>
-          {piece("head", BOXES.head)}
-        </g>
-      </g>
-      {leg("foreNear")}
-    </>
-  )
-}
-
-// En calma cada uno se queda en su gesto: rugiendo y aullando.
-const REST: WalkState = { phase: 0.12, pace: 0, time: 0, call: 1 }
-const rigWolf = rigFor("lobo")
+import { WalkScene } from "./walk-scene"
 
 /** Hierba alta: briznas repetidas, en dos planos con distinta velocidad. */
 const BLADES = Array.from({ length: 46 }, (_, i) => {
@@ -129,14 +28,9 @@ function Grass({ id, className }: { id: string; className: string }) {
 export function TigerWalk() {
   return (
     <WalkScene
-      beast="tigre"
+      beast={TIGER}
       eyebrow="Ninguna vida es un trofeo"
       words={["Mira.", "Siente.", "Decide.", "Ruge."]}
-      view={TIGER_VIEW}
-      photo
-      stride={STRIDE}
-      rest={REST}
-      rig={rigTigerPhoto}
       backdrop={<div className="walk-sun" />}
       foreground={
         <>
@@ -144,9 +38,7 @@ export function TigerWalk() {
           <Grass id="grass-front" className="walk-grass walk-grass-front" />
         </>
       }
-    >
-      <TigerPhoto />
-    </WalkScene>
+    />
   )
 }
 
@@ -154,14 +46,10 @@ export function TigerWalk() {
 export function WolfWalk() {
   return (
     <WalkScene
-      beast="lobo"
+      beast={WOLF}
       heading="left"
       eyebrow="Nadie aúlla solo"
       words={["Busca.", "Cuida.", "Aúlla.", "Únete."]}
-      view={VIEW}
-      stride={BEASTS.lobo.stride}
-      rest={REST}
-      rig={rigWolf}
       backdrop={
         <>
           <div className="walk-stars" />
@@ -175,8 +63,17 @@ export function WolfWalk() {
           </svg>
         </>
       }
-    >
-      <Beast beast="lobo" rest={REST} />
-    </WalkScene>
+    />
+  )
+}
+
+/** El paseo de la rata del logotipo: acaba alzando el hocico, como en él. */
+export function RatWalk() {
+  return (
+    <WalkScene
+      beast={RAT}
+      eyebrow="Cada vida deja huella"
+      words={["Siente.", "Juega.", "Elige.", "Importa."]}
+    />
   )
 }

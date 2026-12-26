@@ -25,8 +25,7 @@ export function FilmDialog({ className }: { className?: string }) {
   return (
     <Dialog
       onOpenChange={(open) => {
-        if (open)
-          setAutoPlay(!isCalm())
+        if (open) setAutoPlay(!isCalm())
       }}
     >
       <DialogTrigger

@@ -8,7 +8,7 @@ export function Signup() {
     <section
       id="inscripcion"
       aria-labelledby="inscripcion-titulo"
-      className="group/signup section-y relative isolate overflow-hidden border-t border-border"
+      className="surface-dark group/signup section-y relative isolate overflow-hidden border-t border-border"
     >
       {/* Fondo: el ciervo a sangre, con paralaje de scroll y de ratón. */}
       <SignupBackdrop />

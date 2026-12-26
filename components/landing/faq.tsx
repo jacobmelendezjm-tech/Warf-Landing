@@ -132,7 +132,7 @@ export function Faq() {
             <AccordionItem
               key={f.q}
               value={f.q}
-              className="spotlight group/faq relative transition-colors duration-500 before:absolute before:inset-y-5 before:left-0 before:w-[3px] before:origin-top before:scale-y-0 before:rounded-full before:bg-signal before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/[0.025] data-open:bg-white/[0.04] data-open:before:scale-y-100"
+              className="spotlight group/faq relative transition-colors duration-500 before:absolute before:inset-y-5 before:left-0 before:w-[3px] before:origin-top before:scale-y-0 before:rounded-full before:bg-signal before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-cloud/[0.025] data-open:bg-cloud/[0.04] data-open:before:scale-y-100"
             >
               <AccordionTrigger className="items-center gap-5 px-6 py-6 text-lg hover:no-underline md:px-8">
                 <span

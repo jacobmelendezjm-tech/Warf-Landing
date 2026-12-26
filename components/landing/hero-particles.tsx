@@ -20,6 +20,9 @@ export function HeroParticles({ className }: { className?: string }) {
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = React.useState(false)
+  // Formado el retrato, queda la foto nítida; las partículas vuelven al pasar
+  // el cursor.
+  const [settled, setSettled] = React.useState(false)
   const [loading3d, setLoading3d] = React.useState(false)
   const calm = useCalm()
 
@@ -33,6 +36,7 @@ export function HeroParticles({ className }: { className?: string }) {
 
     let disposed = false
     let cleanup = () => {}
+    let settle = 0
     const loadingFrame = requestAnimationFrame(() => setLoading3d(true))
 
     ;(async () => {
@@ -260,6 +264,7 @@ export function HeroParticles({ className }: { className?: string }) {
       }
       render()
       setReady(true)
+      settle = window.setTimeout(() => setSettled(true), 3600)
       setLoading3d(false)
 
       cleanup = () => {
@@ -280,6 +285,8 @@ export function HeroParticles({ className }: { className?: string }) {
     return () => {
       cancelAnimationFrame(loadingFrame)
       disposed = true
+      window.clearTimeout(settle)
+      setSettled(false)
       cleanup()
       // En calma vuelve la foto.
       setReady(false)
@@ -288,7 +295,10 @@ export function HeroParticles({ className }: { className?: string }) {
   }, [calm])
 
   return (
-    <div ref={wrapRef} className={cn("relative", className)}>
+    <div
+      ref={wrapRef}
+      className={cn("surface-dark group/hero relative rounded-xl", className)}
+    >
       <div
         aria-hidden="true"
         className="halo-signal pointer-events-none absolute -inset-[15%]"
@@ -301,7 +311,8 @@ export function HeroParticles({ className }: { className?: string }) {
         sizes="(min-width: 1024px) 42vw, (min-width: 768px) 75vw, 100vw"
         className={cn(
           "rounded-xl object-cover object-[60%_50%] transition-opacity duration-[1200ms] ease-out",
-          ready && "opacity-0"
+          ready && !settled && "opacity-0",
+          settled && "pointer-fine:group-hover/hero:opacity-15"
         )}
       />
       {loading3d ? (
@@ -318,7 +329,8 @@ export function HeroParticles({ className }: { className?: string }) {
         aria-hidden="true"
         className={cn(
           "absolute inset-0 size-full transition-opacity duration-700",
-          ready ? "opacity-100" : "opacity-0"
+          ready && !settled ? "opacity-100" : "opacity-0",
+          settled && "pointer-fine:group-hover/hero:opacity-100"
         )}
       />
     </div>

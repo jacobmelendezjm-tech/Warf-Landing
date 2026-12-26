@@ -20,6 +20,14 @@ const rows = [
     duration: "6 meses",
   },
   {
+    name: "warf-theme",
+    owner: "WARF (propia)",
+    type: "Técnica · necesaria",
+    purpose:
+      "Recordar si prefieres el modo claro u oscuro. Se guarda en tu navegador solo si usas el interruptor.",
+    duration: "Hasta que borres los datos del sitio",
+  },
+  {
     name: "Vercel Web Analytics",
     owner: "Vercel Inc. (tercero)",
     type: "Analítica · opcional",

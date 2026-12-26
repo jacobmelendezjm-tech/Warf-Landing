@@ -4,7 +4,7 @@ import * as React from "react"
 import Image from "next/image"
 
 import { isCalm } from "@/lib/motion"
-import ciervo from "@/public/photos/ciervo-xl.webp"
+import ciervo from "@/public/photos/ciervo.webp"
 
 /**
  * Fondo de la inscripción: el ciervo a sangre.
@@ -58,6 +58,7 @@ export function SignupBackdrop() {
             alt=""
             fill
             sizes="100vw"
+            quality={90}
             className="object-cover object-[30%_50%] opacity-60"
             placeholder="blur"
           />

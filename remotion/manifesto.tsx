@@ -8,9 +8,9 @@ import {
   useVideoConfig,
 } from "remotion"
 
-import ciervo from "@/public/photos/ciervo-xl.webp"
-import lobo from "@/public/photos/lobo-xl.webp"
-import rata from "@/public/photos/rata-xl.webp"
+import ciervo from "@/public/photos/ciervo.webp"
+import lobo from "@/public/photos/lobo.webp"
+import rata from "@/public/photos/rata.webp"
 
 /**
  * Manifiesto de WARF: cuatro escenas de tipografía en movimiento sobre la

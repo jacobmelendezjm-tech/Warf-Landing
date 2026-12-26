@@ -14,8 +14,9 @@
   --font-heading: var(--font-sans);
   --font-sans: var(--font-sans);
 
-  --color-obsidian: #171717;
-  --color-cloud: #f5f5f5;
+  /* En modo claro se intercambian: «obsidian» es el fondo y «cloud», la tinta. */
+  --color-obsidian: var(--obsidian);
+  --color-cloud: var(--cloud);
   --color-signal: #dc2626;
 
   --color-ring: var(--ring);
@@ -45,8 +46,14 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark-first: Obsidian es el entorno por defecto. */
-:root {
+/* Dark-first: Obsidian es el entorno por defecto. `surface-dark` lo conserva
+   en las escenas nocturnas y sobre fotos también en modo claro. */
+:root,
+.surface-dark {
+  color-scheme: dark;
+  --obsidian: #171717;
+  --cloud: #f5f5f5;
+  --tone: 245 245 245; /* tinta de velos y líneas */
   --background: #171717;
   --foreground: #f5f5f5;
   --card: #1c1c1c;
@@ -69,24 +76,67 @@
   --input: rgb(245 245 245 / 0.28);
   --ring: #f5f5f5;
   --radius: 0.625rem;
+  /* Relieve (neomorfismo): superficie, sombra y luz. */
+  --relief-a: #1c1c1c;
+  --relief-b: #141414;
+  --relief-in: #151515;
+  --relief-shade: rgb(0 0 0 / 0.55);
+  --relief-light: rgb(255 255 255 / 0.038);
+  --glass-shade: rgb(0 0 0 / 0.7);
+  --skeleton: #1e1e1e;
+  --stage: #171717;
+}
+.surface-dark {
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
-/* Superficies claras (Cloud) para el ~25 % de la proporción de marca. */
+/* Modo claro (interruptor de la cabecera) y superficies claras (Cloud). */
+html[data-theme="light"],
 .surface-light {
+  color-scheme: light;
   --background: #f5f5f5;
   --foreground: #171717;
   --card: #ffffff;
   --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --secondary: #e5e5e5;
+  --secondary-foreground: #171717;
   /* #525252 sobre #f5f5f5: 7,0:1. */
   --muted: #e5e5e5;
   --muted-foreground: #525252;
+  --accent: #e5e5e5;
+  --accent-foreground: #171717;
   --border: rgb(23 23 23 / 0.14);
   --input: rgb(23 23 23 / 0.3);
   --ring: #171717;
   /* Rojo oscuro para texto de error sobre claro: #b91c1c = 5,9:1. */
   --destructive: #b91c1c;
+}
+html[data-theme="light"] {
+  --obsidian: #f5f5f5;
+  --cloud: #171717;
+  --tone: 23 23 23;
+  --relief-a: #fbfbfb;
+  --relief-b: #ededed;
+  --relief-in: #ececec;
+  --relief-shade: rgb(23 23 23 / 0.14);
+  --relief-light: rgb(255 255 255 / 0.95);
+  --glass-shade: rgb(23 23 23 / 0.28);
+  --skeleton: #e6e6e6;
+  --stage: #e9e7e4;
+}
+/* Estas secciones ya eran claras: no intercambian los colores de marca. */
+.surface-light {
+  --obsidian: #171717;
+  --cloud: #f5f5f5;
   background-color: var(--background);
   color: var(--foreground);
+}
+/* En modo claro se distinguen del resto siendo blancas. */
+html[data-theme="light"] .surface-light {
+  --background: #ffffff;
 }
 
 @layer base {
@@ -122,13 +172,12 @@
     background: #dc2626;
     color: #ffffff;
   }
-  /* Calma: la elige el interruptor de la cabecera o, sin elección, el
-     sistema («reducir movimiento»). El interruptor conserva su propio gesto. */
+  /* Calma: la pide el sistema («reducir movimiento»); lib/motion la anota en
+     data-motion antes de pintar. */
   html[data-motion="calm"] {
     scroll-behavior: auto;
   }
-  html[data-motion="calm"]
-    :where(*, *::before, *::after):not(.motion-toggle, .motion-toggle *) {
+  html[data-motion="calm"] :where(*, *::before, *::after) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -167,7 +216,7 @@
   }
   /* Grano sutil de estudio sobre fotografías. */
   .photo-frame {
-    @apply relative overflow-hidden rounded-xl border border-border bg-obsidian;
+    @apply relative overflow-hidden rounded-xl border border-border bg-[#171717];
   }
   /* ── Capa premium ─────────────────────────────────────────────── */
 
@@ -175,13 +224,13 @@
   .glass {
     background: linear-gradient(
       160deg,
-      rgb(245 245 245 / 0.07),
-      rgb(245 245 245 / 0.02) 55%
+      rgb(var(--tone) / 0.07),
+      rgb(var(--tone) / 0.02) 55%
     );
-    border: 1px solid rgb(245 245 245 / 0.12);
+    border: 1px solid rgb(var(--tone) / 0.12);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 30px 60px -30px rgb(0 0 0 / 0.7);
+      0 30px 60px -30px var(--glass-shade);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
   }
@@ -189,13 +238,13 @@
   /* Neomorfismo solo sobre Cloud: relieve suave sin perder el contraste
      del contenido (el icono sigue siendo Obsidian sobre claro). */
   .neu {
-    background: #f5f5f5;
+    background: var(--background);
     box-shadow:
       6px 6px 14px rgb(23 23 23 / 0.13),
       -6px -6px 14px rgb(255 255 255 / 0.95);
   }
   .neu-inset {
-    background: #f5f5f5;
+    background: var(--background);
     box-shadow:
       inset 4px 4px 9px rgb(23 23 23 / 0.12),
       inset -4px -4px 9px rgb(255 255 255 / 0.9);
@@ -210,23 +259,23 @@
   /* Neomorfismo oscuro: superficie Obsidian en relieve. El contenido
      conserva su color; el relieve solo dibuja la forma. */
   .neu-d {
-    background: linear-gradient(145deg, #1b1b1b, #141414);
+    background: linear-gradient(145deg, var(--relief-a), var(--relief-b));
     box-shadow:
-      7px 7px 16px rgb(0 0 0 / 0.55),
-      -6px -6px 14px rgb(255 255 255 / 0.035),
-      inset 0 1px 0 rgb(255 255 255 / 0.04);
+      7px 7px 16px var(--relief-shade),
+      -6px -6px 14px var(--relief-light),
+      inset 0 1px 0 var(--relief-light);
   }
   .neu-d-sm {
-    background: linear-gradient(145deg, #1c1c1c, #141414);
+    background: linear-gradient(145deg, var(--relief-a), var(--relief-b));
     box-shadow:
-      4px 4px 9px rgb(0 0 0 / 0.55),
-      -3px -3px 8px rgb(255 255 255 / 0.04);
+      4px 4px 9px var(--relief-shade),
+      -3px -3px 8px var(--relief-light);
   }
   .neu-d-inset {
-    background: #151515;
+    background: var(--relief-in);
     box-shadow:
-      inset 4px 4px 10px rgb(0 0 0 / 0.6),
-      inset -3px -3px 8px rgb(255 255 255 / 0.035);
+      inset 4px 4px 10px var(--relief-shade),
+      inset -3px -3px 8px var(--relief-light);
   }
   /* Pulsado: el relieve se hunde al hacer clic. */
   .neu-press {
@@ -236,8 +285,8 @@
   }
   .neu-press:active {
     box-shadow:
-      inset 4px 4px 10px rgb(0 0 0 / 0.6),
-      inset -3px -3px 8px rgb(255 255 255 / 0.035);
+      inset 4px 4px 10px var(--relief-shade),
+      inset -3px -3px 8px var(--relief-light);
     transform: scale(0.98);
   }
 
@@ -245,7 +294,7 @@
   .skeleton {
     position: relative;
     overflow: hidden;
-    background: #1e1e1e;
+    background: var(--skeleton);
   }
   .skeleton::before {
     content: "";
@@ -255,7 +304,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgb(245 245 245 / 0.06),
+      rgb(var(--tone) / 0.06),
       transparent
     );
     animation: shimmer 1.6s ease-in-out infinite;
@@ -288,7 +337,7 @@
     transition: opacity 0.4s ease;
     background: radial-gradient(
       420px circle at var(--mx, 50%) var(--my, 50%),
-      rgb(245 245 245 / 0.09),
+      rgb(var(--tone) / 0.07),
       transparent 60%
     );
   }
@@ -361,7 +410,7 @@
     @apply ml-5 flex list-disc flex-col gap-2;
   }
   .prose-legal a {
-    @apply font-bold underline underline-offset-4 hover:text-white;
+    @apply font-bold underline decoration-signal underline-offset-4 hover:text-signal;
   }
   .prose-legal strong {
     @apply font-bold;
@@ -445,10 +494,10 @@ html.lenis {
 }
 
 /* ------------------------------------------------------------------
-   Interruptor de cristal «Calma / Activo» (components/motion/motion-toggle)
-   Estado por defecto = activo; html[data-motion="calm"] = calma.
+   Interruptor de cristal «Claro / Oscuro» (components/theme-toggle)
+   Estado por defecto = oscuro; html[data-theme="light"] = claro.
    ------------------------------------------------------------------ */
-.motion-toggle {
+.theme-toggle {
   --w: 6.75rem;
   --h: 2.125rem;
   --b: 2.75rem;
@@ -463,7 +512,7 @@ html.lenis {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.motion-toggle .mt-pill {
+.theme-toggle .mt-pill {
   position: relative;
   display: block;
   width: 100%;
@@ -471,25 +520,25 @@ html.lenis {
   overflow: hidden;
   border-radius: 999px;
   box-shadow:
-    0 0 14px 0 rgb(220 38 38 / 0.35),
-    0 6px 18px rgb(185 28 28 / 0.25),
+    0 0 0 1px rgb(245 245 245 / 0.14),
+    0 6px 18px rgb(0 0 0 / 0.4),
     inset 0 1px 1px rgb(255 255 255 / 0.55),
     inset 0 -2px 6px rgb(0 0 0 / 0.12);
   transition: box-shadow 600ms ease;
 }
-.motion-toggle .mt-fill {
+.theme-toggle .mt-fill {
   position: absolute;
   inset: 0;
   transition: opacity 600ms ease;
 }
-.motion-toggle .mt-fill-active {
-  background: linear-gradient(100deg, #b91c1c, #dc2626 55%, #ef4444);
+.theme-toggle .mt-fill-dark {
+  background: linear-gradient(100deg, #404040, #2e2e2e 45%, #1f1f1f);
 }
-.motion-toggle .mt-fill-calm {
-  background: linear-gradient(100deg, #1f1f1f, #2e2e2e 55%, #404040);
+.theme-toggle .mt-fill-light {
+  background: linear-gradient(100deg, #ffffff, #f1f1f1 55%, #dedede);
   opacity: 0;
 }
-.motion-toggle .mt-label {
+.theme-toggle .mt-label {
   position: absolute;
   top: 50%;
   translate: 0 -50%;
@@ -502,17 +551,17 @@ html.lenis {
     filter 500ms ease,
     color 500ms ease;
 }
-.motion-toggle .mt-label-calm {
-  left: 0.95rem;
-  color: #fff;
+.theme-toggle .mt-label-light {
+  left: 1.05rem;
+  color: #171717;
   opacity: 0;
   filter: blur(2px);
 }
-.motion-toggle .mt-label-active {
+.theme-toggle .mt-label-dark {
   right: 0.95rem;
   color: #fff;
 }
-.motion-toggle .mt-bubble {
+.theme-toggle .mt-bubble {
   position: absolute;
   top: 0;
   left: 0;
@@ -550,11 +599,11 @@ html.lenis {
     box-shadow 600ms ease,
     scale 200ms ease;
 }
-.motion-toggle:active .mt-bubble {
+.theme-toggle:active .mt-bubble {
   scale: 0.94;
 }
 /* Los bordes de la píldora vistos a través de la lente. */
-.motion-toggle .mt-slot {
+.theme-toggle .mt-slot {
   position: absolute;
   left: 50%;
   width: 42%;
@@ -564,13 +613,13 @@ html.lenis {
   background: rgb(255 255 255 / 0.55);
   box-shadow: 0 0 4px rgb(255 255 255 / 0.4);
 }
-.motion-toggle .mt-slot-top {
+.theme-toggle .mt-slot-top {
   top: 0.4rem;
 }
-.motion-toggle .mt-slot-bottom {
+.theme-toggle .mt-slot-bottom {
   bottom: 0.4rem;
 }
-.motion-toggle .mt-icon {
+.theme-toggle .mt-icon {
   grid-area: 1 / 1;
   width: 1.25rem;
   height: 1.25rem;
@@ -579,39 +628,38 @@ html.lenis {
     opacity 450ms ease,
     transform 650ms var(--ease);
 }
-.motion-toggle .mt-icon-calm {
+.theme-toggle .mt-icon-light {
   opacity: 0;
   transform: rotate(-60deg) scale(0.6);
 }
-.motion-toggle:focus-visible {
+.theme-toggle:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
 }
 
-/* Calma: píldora obsidiana, burbuja a la derecha con la luna. */
-html[data-motion="calm"] .motion-toggle .mt-pill {
+/* Claro: píldora blanca, burbuja a la derecha con el sol. */
+html[data-theme="light"] .theme-toggle .mt-pill {
   box-shadow:
-    0 0 18px 1px rgb(245 245 245 / 0.12),
-    0 8px 26px rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(23 23 23 / 0.14),
+    0 6px 16px rgb(23 23 23 / 0.16),
     inset 0 1px 1px rgb(255 255 255 / 0.4),
     inset 0 -2px 6px rgb(0 0 0 / 0.2);
 }
-html[data-motion="calm"] .motion-toggle .mt-fill-calm {
+html[data-theme="light"] .theme-toggle .mt-fill-light {
   opacity: 1;
 }
-html[data-motion="calm"] .motion-toggle .mt-fill-active {
+html[data-theme="light"] .theme-toggle .mt-fill-dark {
   opacity: 0;
 }
-html[data-motion="calm"] .motion-toggle .mt-label-calm {
+html[data-theme="light"] .theme-toggle .mt-label-light {
   opacity: 1;
   filter: none;
 }
-html[data-motion="calm"] .motion-toggle .mt-label-active {
-  color: #fff;
+html[data-theme="light"] .theme-toggle .mt-label-dark {
   opacity: 0;
   filter: blur(2px);
 }
-html[data-motion="calm"] .motion-toggle .mt-bubble {
+html[data-theme="light"] .theme-toggle .mt-bubble {
   transform: translateX(calc(var(--w) - var(--b) + 0.35rem));
   background:
     radial-gradient(
@@ -622,8 +670,8 @@ html[data-motion="calm"] .motion-toggle .mt-bubble {
     ),
     radial-gradient(
       circle at 50% 60%,
-      rgb(245 245 245 / 0.14),
-      rgb(245 245 245 / 0.04) 70%
+      rgb(248 113 113 / 0.9),
+      rgb(220 38 38 / 0.95) 70%
     );
   box-shadow:
     inset 0 2px 3px rgb(255 255 255 / 0.6),
@@ -632,11 +680,11 @@ html[data-motion="calm"] .motion-toggle .mt-bubble {
     0 8px 20px rgb(0 0 0 / 0.3),
     0 0 14px rgb(245 245 245 / 0.12);
 }
-html[data-motion="calm"] .motion-toggle .mt-icon-calm {
+html[data-theme="light"] .theme-toggle .mt-icon-light {
   opacity: 1;
   transform: none;
 }
-html[data-motion="calm"] .motion-toggle .mt-icon-active {
+html[data-theme="light"] .theme-toggle .mt-icon-dark {
   opacity: 0;
   transform: rotate(60deg) scale(0.6);
 }
@@ -688,6 +736,7 @@ section:has([data-signup="done"]) .signup-halo {
   --call: 0;
   --ground: clamp(4rem, 12svh, 8rem);
   --glow: rgb(220 38 38 / 0.2);
+  --spot-light: rgb(245 245 245 / 0.13);
   position: sticky;
   top: 0;
   isolation: isolate;
@@ -700,7 +749,7 @@ section:has([data-signup="done"]) .signup-halo {
   background:
     radial-gradient(
       48rem 26rem at var(--walk-x) 78%,
-      rgb(245 245 245 / 0.13),
+      var(--spot-light),
       transparent 70%
     ),
     radial-gradient(
@@ -708,7 +757,10 @@ section:has([data-signup="done"]) .signup-halo {
       var(--glow),
       transparent 72%
     ),
-    #171717;
+    var(--stage);
+}
+html[data-theme="light"] .walk-stage {
+  --spot-light: rgb(255 255 255 / 0.9);
 }
 .walk-copy {
   position: relative;
@@ -742,48 +794,53 @@ section:has([data-signup="done"]) .signup-halo {
   translate: 0 0;
 }
 .walk-mover {
+  --size: min(120vw, 66rem, 128svh);
   position: relative;
   z-index: 1;
-  width: min(92vw, 46rem, 105svh);
-  margin-bottom: -1.9%;
+  width: var(--size);
+  /* Las patas cercanas pisan un poco por delante de la línea del suelo. */
+  margin-bottom: calc(var(--size) * (var(--sole) + 0.018) * -1);
   will-change: transform;
 }
-.walk:not([data-beast="rata"]) .walk-mover {
-  width: min(104vw, 54rem, 92svh);
-  margin-bottom: calc(min(104vw, 54rem, 92svh) * -0.024);
+.walk[data-beast="lobo"] .walk-mover {
+  --size: min(108vw, 58rem, 86svh);
 }
 .walk[data-beast="tigre"] .walk-mover {
-  width: min(104vw, 52rem, 82svh);
-  margin-bottom: calc(min(104vw, 52rem, 82svh) * -0.024);
+  --size: min(112vw, 62rem, 96svh);
 }
-/* La foto real; el lienzo la releva en cuanto puede moverla. */
-.tiger {
+/* Imagen quieta; el lienzo la releva en cuanto llegan los fotogramas. */
+.beast-figure {
   position: relative;
   height: 100%;
 }
-.tiger > img,
-.tiger > canvas {
+.beast-figure > img,
+.beast-figure > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.tiger > img {
-  filter: contrast(1.1) brightness(0.92);
-}
-.tiger > canvas[data-live] + img {
+.beast-figure > canvas[data-live] + img {
   visibility: hidden;
 }
-.tiger-shadow {
+.beast-shadow {
   position: absolute;
-  inset: auto 6% -1% 14%;
-  height: 9%;
+  right: 8%;
+  bottom: calc(var(--size) * (var(--sole) - 0.022));
+  left: 14%;
+  height: calc(var(--size) * 0.055);
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.85), transparent);
+}
+.walk[data-beast="rata"] .beast-shadow {
+  left: 44%;
+}
+html[data-theme="light"] .walk:not(.surface-dark) .beast-shadow {
+  opacity: 0.55;
 }
 .walk-ground {
   height: var(--ground);
-  border-top: 1px solid rgb(245 245 245 / 0.28);
-  background: linear-gradient(rgb(245 245 245 / 0.05), transparent);
+  border-top: 1px solid rgb(var(--tone) / 0.28);
+  background: linear-gradient(rgb(var(--tone) / 0.05), transparent);
 }
 /* Huellas en Signal Red que van quedando detrás. */
 .walk-trail {
@@ -845,9 +902,18 @@ section:has([data-signup="done"]) .signup-halo {
   translate: calc(var(--p) * -11%) 0;
 }
 
+html[data-theme="light"] .walk-grass-back {
+  color: #8a827a;
+}
+html[data-theme="light"] .walk-grass-front {
+  color: #3b3531;
+}
+
 /* Lobo: noche, luna que se enciende con el aullido y sierra al fondo. */
 .walk[data-beast="lobo"] .walk-stage {
   --glow: rgb(150 170 200 / 0.14);
+  --spot-light: rgb(245 245 245 / 0.13);
+  --stage: #171717;
 }
 .walk-moon {
   position: absolute;
@@ -900,8 +966,13 @@ html[data-motion="calm"] .walk-stage {
   height: auto;
   gap: 2rem;
 }
+/* Centrado; si no cabe, se corta la cola y nunca la cabeza. */
 html[data-motion="calm"] .walk-mover {
-  margin-inline: auto;
+  --free: calc(100% - var(--size));
+  margin-left: min(var(--free), var(--free) / 2);
+}
+html[data-motion="calm"] [data-heading="left"] .walk-mover {
+  margin-left: max(0px, var(--free) / 2);
 }
 @media (max-width: 767px) {
   .walk {
@@ -917,13 +988,14 @@ html[data-motion="calm"] .walk-mover {
 }
 /* En vertical, sol y luna dejan libre la columna de palabras. */
 @media (orientation: portrait) {
-  .walk:not([data-beast="rata"]) .walk-mover {
-    width: min(104vw, 70svh);
-    margin-bottom: calc(min(104vw, 70svh) * -0.024);
+  .walk[data-beast="rata"] .walk-mover {
+    --size: min(150vw, 78svh);
+  }
+  .walk[data-beast="lobo"] .walk-mover {
+    --size: min(112vw, 66svh);
   }
   .walk[data-beast="tigre"] .walk-mover {
-    width: min(108vw, 62svh);
-    margin-bottom: calc(min(108vw, 62svh) * -0.024);
+    --size: min(108vw, 62svh);
   }
   .walk-sun {
     width: min(74vw, 38svh);
@@ -939,13 +1011,14 @@ html[data-motion="calm"] .walk-mover {
 }
 /* Móvil apaisado: poco alto, así que el animal deja sitio al texto. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .walk:not([data-beast="rata"]) .walk-mover {
-    width: 76svh;
-    margin-bottom: calc(76svh * -0.024);
+  .walk[data-beast="rata"] .walk-mover {
+    --size: 100svh;
+  }
+  .walk[data-beast="lobo"] .walk-mover {
+    --size: 74svh;
   }
   .walk[data-beast="tigre"] .walk-mover {
-    width: 68svh;
-    margin-bottom: calc(68svh * -0.024);
+    --size: 68svh;
   }
 }
 /* Tablet en vertical: sobra alto, así que las palabras respiran en columna. */
@@ -960,5 +1033,23 @@ html[data-motion="calm"] .walk-mover {
 @media (min-width: 640px) {
   .pet-face {
     scale: 1.35;
+  }
+}
+
+/* Cambio de tema: el nuevo se abre en círculo desde el interruptor. */
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switch]::view-transition-new(root) {
+  animation: theme-open 620ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--tx, 100%) var(--ty, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--tx, 100%) var(--ty, 0));
   }
 }

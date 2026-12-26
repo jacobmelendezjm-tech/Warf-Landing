@@ -15,7 +15,7 @@ export function SiteFooter() {
           className="max-w-5xl pb-4 text-[clamp(2.5rem,7vw,6.5rem)] leading-[0.95] font-black tracking-tight text-cloud/90"
         >
           Todo ser que siente{" "}
-          <span className="text-cloud/35">merece respeto.</span>
+          <span className="text-cloud/55">merece respeto.</span>
         </p>
         <div className="grid-warf">
           <div className="col-span-4 flex flex-col gap-5 md:col-span-8 lg:col-span-5">

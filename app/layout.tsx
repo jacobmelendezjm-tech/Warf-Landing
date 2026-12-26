@@ -6,7 +6,7 @@ import { CookieConsent } from "@/components/cookie-consent"
 import { MotionLayer } from "@/components/motion/motion-layer"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
-import { motionBootScript } from "@/lib/motion-boot"
+import { bootScript } from "@/lib/boot"
 import { cn } from "@/lib/utils"
 
 // Inter: 300 lectura · 700 subtítulos y CTA · 900 titulares (Brand Guidelines, pág. 4).
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/photos/rata.webp",
-        width: 832,
-        height: 792,
+        width: 2000,
+        height: 1904,
         alt: "Retrato de estudio de una rata",
       },
     ],
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#171717",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 }
 
 export default function RootLayout({
@@ -58,8 +58,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Fija la preferencia de movimiento antes de pintar (ver lib/motion). */}
-        <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
+        {/* Fija movimiento y tema antes de pintar (ver lib/boot). */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="flex min-h-svh flex-col">
         {/* Primero en el DOM: el aviso de cookies es lo primero que alcanza el teclado. */}

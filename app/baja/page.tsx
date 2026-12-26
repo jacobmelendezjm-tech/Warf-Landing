@@ -46,7 +46,7 @@ export default function Page() {
           .
         </p>
       </div>
-      <div className="col-span-4 rounded-xl border border-border bg-[#1c1c1c] p-6 sm:p-8 md:col-span-8 lg:col-span-5 lg:col-start-8 lg:self-end">
+      <div className="col-span-4 rounded-xl border border-border bg-card p-6 sm:p-8 md:col-span-8 lg:col-span-5 lg:col-start-8 lg:self-end">
         <UnsubscribeForm />
       </div>
     </section>

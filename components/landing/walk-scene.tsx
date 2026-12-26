@@ -2,54 +2,32 @@
 
 import * as React from "react"
 
+import type { Beast } from "@/lib/beasts"
 import { useCalm } from "@/lib/motion"
+import { cn } from "@/lib/utils"
+
+import { playBeast, RenderedBeast } from "./rendered-beast"
 
 export type WalkState = {
-  /** Ciclos de paso acumulados (distancia / zancada). */
+  /** Punto del ciclo de paso (distancia / zancada). */
   phase: number
-  /** 0 = quieto, 1 = a buen paso. */
-  pace: number
-  /** Segundos: respiración, cola y mirada. */
-  time: number
   /** 0..1: el gesto final (alzar la cabeza, rugir, aullar). */
   call: number
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
-/** Mueve las piezas marcadas con data-part, buscándolas una sola vez. */
-export function setTransforms(svg: Element) {
-  const parts = new Map(
-    Array.from(svg.querySelectorAll<SVGElement>("[data-part]")).map((el) => [
-      el.dataset.part,
-      el,
-    ])
-  )
-  return (name: string, value: string, attr = "transform") =>
-    parts.get(name)?.setAttribute(attr, value)
-}
-
 type WalkSceneProps = {
-  /** Da nombre al ambiente en globals.css: .walk[data-beast="…"]. */
-  beast: "rata" | "tigre" | "lobo"
+  /** El animal; su nombre da el ambiente en globals.css: .walk[data-beast]. */
+  beast: Beast
   eyebrow: string
   words: string[]
-  /** viewBox del dibujo, con el animal mirando a la derecha. */
-  view: readonly [x: number, y: number, w: number, h: number]
-  /** Los hijos no son SVG: ponen ellos su propio lienzo. */
-  photo?: boolean
-  /** Distancia de un ciclo de paso, en unidades del dibujo. */
-  stride: number
-  /** Pose de partida, y única en calma. */
-  rest: WalkState
-  rig: (figure: Element) => (state: WalkState) => void
   /** Hacia dónde camina al bajar. */
   heading?: "right" | "left"
   /** Decorado que queda detrás del animal. */
   backdrop?: React.ReactNode
   /** Decorado que pasa por delante. */
   foreground?: React.ReactNode
-  children: React.ReactNode
 }
 
 /**
@@ -65,15 +43,9 @@ export function WalkScene({
   beast,
   eyebrow,
   words,
-  view,
-  photo = false,
-  stride,
-  rest,
-  rig,
   heading = "right",
   backdrop,
   foreground,
-  children,
 }: WalkSceneProps) {
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
@@ -83,18 +55,13 @@ export function WalkScene({
   const wordsRef = React.useRef<HTMLParagraphElement>(null)
   const [near, setNear] = React.useState(false)
   const calm = useCalm()
-  const viewW = view[2]
 
-  // Los dibujos solo se descargan cuando la escena se acerca.
+  // Los fotogramas se descargan al acercarse la escena y se sueltan al alejarse.
   React.useEffect(() => {
     const wrap = wrapRef.current
     if (!wrap) return
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        setNear(true)
-        io.disconnect()
-      },
+      ([entry]) => setNear(entry.isIntersecting),
       { rootMargin: "150% 0px" }
     )
     io.observe(wrap)
@@ -111,20 +78,19 @@ export function WalkScene({
     if (!near || !wrap || !stage || !mover || !figure || !trail || !line) return
 
     const dir = heading === "right" ? 1 : -1
-    const paint = rig(figure)
     const spans = Array.from(line.children) as HTMLElement[]
 
     if (calm !== false) {
-      paint(rest)
       mover.style.transform = ""
       figure.style.transform = `scaleX(${dir})`
       trail.style.clipPath = ""
       stage.style.setProperty("--p", "1")
-      stage.style.setProperty("--call", String(rest.call))
+      stage.style.setProperty("--call", "1")
       spans.forEach((s) => (s.dataset.on = ""))
       return
     }
 
+    const { paint, stop } = playBeast(beast, figure)
     let stageW = 0
     let stageH = 0
     let beastW = 0
@@ -144,15 +110,14 @@ export function WalkScene({
       return clamp((lead - r.top) / (r.height - stageH + lead))
     }
     // x se mide siempre en el sentido de la marcha.
+    const endX = () => stageW - beastW * 1.03
     const targetX = (p: number) => {
       const from = -beastW * 0.8
       // Reserva el último tramo para el gesto, ya parado.
-      const to = stageW - beastW * 0.98
-      return from + (to - from) * clamp(p / 0.88)
+      return from + (endX() - from) * clamp(p / 0.88)
     }
 
     let x = targetX(progress())
-    let phase = 0
     let pace = 0
     let call = 0
     let facing = 1
@@ -174,7 +139,6 @@ export function WalkScene({
       // Solo se gira si de verdad cambia el sentido de la marcha.
       if (speed > 60) turn = Math.sign(dx)
       facing += (turn - facing) * ease(11)
-      phase += (dx * turn * (viewW / beastW)) / stride
       pace += (clamp(speed / (beastW * 0.35)) - pace) * ease(8)
       call += ((p > 0.9 && pace < 0.35 ? 1 : 0) - call) * ease(5)
 
@@ -182,8 +146,12 @@ export function WalkScene({
       const flip = Math.abs(facing) < 0.12 ? 0.12 * turn : facing
       const left = dir > 0 ? x : stageW - beastW - x
       mover.style.transform = `translate3d(${left.toFixed(1)}px,0,0)`
-      figure.style.transform = `scaleX(${(flip * dir).toFixed(3)})`
-      paint({ phase, pace, time: now / 1000, call })
+      figure.style.transform = `scaleX(${(flip * dir).toFixed(3)}) scaleY(${(1 + Math.sin(now / 900) * 0.003 * (1 - pace)).toFixed(4)})`
+      // El paso sale de la posición: el pie apoyado no patina y siempre llega
+      // al final con las patas listas para el gesto.
+      const phase =
+        ((x - endX()) * Math.sign(flip)) / (beast.stride * beastW) + 0.01
+      paint({ phase, call })
 
       const cut = `${Math.max(0, stageW - x - beastW * 0.42).toFixed(0)}px`
       trail.style.clipPath =
@@ -217,14 +185,18 @@ export function WalkScene({
       cancelAnimationFrame(raf)
       io.disconnect()
       ro.disconnect()
+      stop()
     }
-  }, [calm, near, heading, rest, rig, stride, viewW])
+  }, [calm, near, heading, beast])
 
   return (
     <div
       ref={wrapRef}
-      className="walk border-t border-border"
-      data-beast={beast}
+      className={cn(
+        "walk border-t border-border",
+        beast.name === "lobo" && "surface-dark" // siempre es de noche
+      )}
+      data-beast={beast.name}
       data-heading={heading}
     >
       <div ref={stageRef} className="walk-stage">
@@ -249,20 +221,15 @@ export function WalkScene({
 
         <div aria-hidden="true" className="relative">
           <div ref={trailRef} className="walk-trail" />
-          <div ref={moverRef} className="walk-mover">
-            <div ref={figureRef}>
-              {photo ? (
-                <div style={{ aspectRatio: `${view[2]} / ${view[3]}` }}>
-                  {near && children}
-                </div>
-              ) : (
-                <svg
-                  viewBox={view.join(" ")}
-                  className="block w-full overflow-visible"
-                >
-                  {near && children}
-                </svg>
-              )}
+          <div
+            ref={moverRef}
+            className="walk-mover"
+            style={{ "--sole": beast.sole } as React.CSSProperties}
+          >
+            <div ref={figureRef} className="origin-bottom">
+              <div style={{ aspectRatio: `${beast.width} / ${beast.height}` }}>
+                {near && <RenderedBeast beast={beast} />}
+              </div>
             </div>
           </div>
           <div className="walk-ground" />
