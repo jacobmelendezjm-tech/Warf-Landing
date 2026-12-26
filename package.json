@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "test:agents": "node --test tests/agents.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

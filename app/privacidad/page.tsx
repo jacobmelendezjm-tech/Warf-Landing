@@ -5,6 +5,7 @@ import { ControllerTable, LegalPage, Pending } from "@/components/legal-page"
 import { consentText } from "@/lib/site"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacidad" },
   title: "Política de privacidad",
   description:
     "Cómo trata WARF tu correo electrónico: finalidad, base legal, conservación, destinatarios y tus derechos.",

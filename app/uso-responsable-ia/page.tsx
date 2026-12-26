@@ -4,6 +4,7 @@ import Link from "next/link"
 import { LegalPage } from "@/components/legal-page"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/uso-responsable-ia" },
   title: "Uso responsable de IA",
   description:
     "Cómo se ha usado la inteligencia artificial en la web de WARF y qué compromisos asumimos.",

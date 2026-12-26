@@ -6,6 +6,7 @@ import { LegalPage } from "@/components/legal-page"
 import { buttonVariants } from "@/components/ui/button"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cookies" },
   title: "Política de cookies",
   description:
     "Qué cookies usa la web de WARF, para qué y cómo cambiar tus preferencias.",

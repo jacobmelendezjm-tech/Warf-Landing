@@ -5,6 +5,7 @@ import { ArrowLeftIcon } from "lucide-react"
 import { UnsubscribeForm } from "@/components/unsubscribe-form"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/baja" },
   title: "Darse de baja",
   description:
     "Deja de recibir información de WARF por correo. Es gratis e inmediato.",

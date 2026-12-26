@@ -7,11 +7,15 @@ export function LegalPage({
   title,
   intro,
   current,
+  eyebrow = "Información legal",
+  updated = org.lastUpdated,
   children,
 }: {
   title: string
   intro: React.ReactNode
   current: string
+  eyebrow?: string
+  updated?: string
   children: React.ReactNode
 }) {
   return (
@@ -25,14 +29,12 @@ export function LegalPage({
           Volver a la landing
         </Link>
         <span className="brand-bar" aria-hidden="true" />
-        <p className="eyebrow text-cloud/70">Información legal</p>
+        <p className="eyebrow text-cloud/70">{eyebrow}</p>
         <h1 className="text-4xl leading-[1.02] md:text-6xl">{title}</h1>
         <p className="max-w-2xl text-lg leading-relaxed text-cloud/85">
           {intro}
         </p>
-        <p className="text-sm text-cloud/70">
-          Última actualización: {org.lastUpdated}
-        </p>
+        <p className="text-sm text-cloud/70">Última actualización: {updated}</p>
       </header>
 
       <div className="prose-legal col-span-4 text-cloud/85 md:col-span-8 lg:col-span-8">
@@ -77,16 +79,27 @@ export function Pending({
   )
 }
 
+/** El dato, o la marca de pendiente si aún no se ha facilitado. */
+function Value({ children }: { children: string }) {
+  return children === PENDING ? <Pending /> : children
+}
+
 /** Tabla de datos del responsable, reutilizada en varias páginas. */
 export function ControllerTable() {
+  const a = org.address
   const rows: [string, React.ReactNode][] = [
     ["Denominación", org.name + " (WARF)"],
     ["Forma jurídica", <Pending key="f" />],
-    ["NIF", <Pending key="n" />],
-    ["Domicilio", <Pending key="d" />],
-    ["Inscripción registral", <Pending key="r" />],
-    ["Correo de contacto", <Pending key="c" />],
-    ["Correo de privacidad", <Pending key="p" />],
+    ["NIF", <Value key="n">{org.taxId}</Value>],
+    [
+      "Domicilio",
+      <Value key="d">
+        {a ? `${a.street}, ${a.postalCode} ${a.city} (${a.region})` : PENDING}
+      </Value>,
+    ],
+    ["Inscripción registral", <Value key="r">{org.registry}</Value>],
+    ["Correo de contacto", <Value key="c">{org.contactEmail}</Value>],
+    ["Correo de privacidad", <Value key="p">{org.privacyEmail}</Value>],
   ]
   return (
     <div className="overflow-x-auto rounded-xl border border-border">

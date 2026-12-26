@@ -1,0 +1,122 @@
+/**
+ * Comprueba lo que ven los asistentes de IA y los buscadores.
+ *   npm run test:agents                      → http://localhost:3000
+ *   BASE_URL=https://… npm run test:agents   → web publicada
+ */
+import assert from "node:assert/strict"
+import { readdirSync } from "node:fs"
+import { test } from "node:test"
+
+const base = process.env.BASE_URL ?? "http://localhost:3000"
+const site = "https://warf-landing.vercel.app"
+const get = (path, accept = "text/html") =>
+  fetch(base + path, { headers: { accept } })
+const type = (r) => r.headers.get("content-type") ?? ""
+const varies = (r) =>
+  /(^|,)\s*accept\s*(,|$)/i.test(r.headers.get("vary") ?? "")
+
+test("la portada responde en Markdown o en HTML según Accept", async () => {
+  for (const accept of [
+    "text/markdown",
+    "text/markdown, text/html;q=0.9, */*;q=0.1",
+  ]) {
+    const r = await get("/", accept)
+    assert.equal(r.status, 200)
+    assert.match(type(r), /^text\/markdown/)
+    assert.ok(varies(r))
+    assert.match(await r.text(), /^# WARF/)
+  }
+  for (const accept of [
+    "text/html",
+    "*/*",
+    "text/html, text/markdown;q=0.5",
+    "text/html, text/markdown;q=0",
+  ]) {
+    const r = await get("/", accept)
+    assert.equal(r.status, 200)
+    assert.match(type(r), /^text\/html/, accept)
+  }
+})
+
+test("el 404 conserva su estado y se explica en Markdown", async () => {
+  const md = await get("/no-existe-123", "text/markdown")
+  assert.equal(md.status, 404)
+  assert.match(type(md), /^text\/markdown/)
+  assert.match(await md.text(), /llms\.txt/)
+  const html = await get("/no-existe-123")
+  assert.equal(html.status, 404)
+  assert.match(type(html), /^text\/html/)
+})
+
+test("el sitemap lista todas las páginas y todas existen", async () => {
+  const r = await get("/sitemap.xml")
+  assert.match(type(r), /xml/)
+  const xml = await r.text()
+  const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (m) => new URL(m[1]).pathname
+  )
+  const folders = readdirSync(new URL("../app", import.meta.url), {
+    recursive: true,
+  })
+    .map((f) => f.replaceAll("\\", "/"))
+    .filter((f) => /(^|\/)page\.tsx$/.test(f))
+    .map((f) => "/" + f.replace(/\/?page\.tsx$/, ""))
+  assert.deepEqual(paths.toSorted(), folders.toSorted())
+  assert.equal(xml.match(/<lastmod>/g).length, paths.length)
+
+  for (const path of paths) {
+    const page = await get(path)
+    assert.equal(page.status, 200, path)
+    const html = await page.text()
+    const canonical = html.match(/<link rel="canonical" href="(.*?)"/)?.[1]
+    assert.equal(new URL(canonical).href, site + path)
+    // Existe solo en HTML o también en Markdown, pero nunca es un 404.
+    assert.equal((await get(path, "text/markdown")).status, 200, path)
+  }
+})
+
+test("about, contact y privacy tienen contenido y página canónica", async () => {
+  for (const [path, target] of [
+    ["/about", "/sobre-warf"],
+    ["/contact", "/contacto-legal"],
+    ["/privacy", "/privacidad"],
+  ]) {
+    const r = await get(path)
+    assert.equal(r.status, 200)
+    assert.ok(!r.redirected)
+    const html = await r.text()
+    assert.ok(html.includes(`<link rel="canonical" href="${site}${target}"`))
+    const article = html
+      .match(/<article[\s\S]*?<\/article>/)[0]
+      .replace(/<[^>]+>/g, "")
+    assert.ok(article.length >= 500, path)
+  }
+})
+
+test("la portada lleva datos estructurados y metadatos completos", async () => {
+  const html = await (await get("/")).text()
+  const data = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g
+    ),
+  ].map((m) => JSON.parse(m[1]))
+  const org = data.find((d) => d["@type"] === "Organization")
+  for (const key of ["name", "description", "url", "logo", "contactPoint"])
+    assert.ok(org[key], key)
+  // Nunca se publica el texto provisional como si fuera un dato.
+  assert.doesNotMatch(JSON.stringify(data), /pendiente/i)
+  assert.match(html, /<html[^>]* lang="es"/)
+  assert.match(html, /property="og:image"/)
+  assert.match(html, /property="og:type"/)
+})
+
+test("robots.txt y llms.txt orientan a buscadores y asistentes", async () => {
+  const robots = await get("/robots.txt")
+  assert.equal(robots.status, 200)
+  assert.match(await robots.text(), /Sitemap: .*\/sitemap\.xml/)
+  const llms = await get("/llms.txt", "text/markdown")
+  assert.equal(llms.status, 200)
+  const text = await llms.text()
+  assert.match(text, /^# WARF\n\n> /)
+  assert.match(text, /## Cuándo usar este sitio/)
+})

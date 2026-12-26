@@ -54,6 +54,14 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
+                  href="/sobre-warf"
+                  className="rounded-sm text-muted-foreground hover:text-cloud"
+                >
+                  Sobre WARF
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/baja"
                   className="rounded-sm text-muted-foreground hover:text-cloud"
                 >

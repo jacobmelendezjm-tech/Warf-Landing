@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ControllerTable, LegalPage } from "@/components/legal-page"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contacto-legal" },
   title: "Contacto legal",
   description:
     "Cómo contactar con WARF para ejercer tus derechos o resolver dudas legales.",

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { LegalPage } from "@/components/legal-page"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/condiciones-de-uso" },
   title: "Condiciones de uso",
   description:
     "Normas para usar la web de WARF y la inscripción gratuita a su comunidad.",

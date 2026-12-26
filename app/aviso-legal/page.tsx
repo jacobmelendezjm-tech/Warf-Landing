@@ -5,6 +5,7 @@ import { ControllerTable, LegalPage } from "@/components/legal-page"
 import { MODEL_CREDITS } from "@/lib/beasts"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/aviso-legal" },
   title: "Aviso legal",
   description:
     "Datos identificativos de WARF y condiciones generales de este sitio web.",

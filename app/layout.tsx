@@ -7,6 +7,7 @@ import { MotionLayer } from "@/components/motion/motion-layer"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { bootScript } from "@/lib/boot"
+import { siteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 // Inter: 300 lectura · 700 subtítulos y CTA · 900 titulares (Brand Guidelines, pág. 4).
@@ -19,13 +20,13 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://warf-landing.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "WARF · La vida consciente merece dignidad",
+    default: "WARF · Comunidad por los derechos de los animales",
     template: "%s · WARF",
   },
   description:
-    "WARF (World Animals Rights Foundation) defiende la dignidad de todos los seres vivos. Únete gratis a su comunidad y recibe información por correo. Sin cuotas ni compromisos.",
+    "WARF (World Animals Rights Foundation) defiende los derechos de los animales y la dignidad de toda vida consciente. Únete gratis y recibe información por correo.",
   openGraph: {
     title: "WARF · La vida consciente merece dignidad",
     description:

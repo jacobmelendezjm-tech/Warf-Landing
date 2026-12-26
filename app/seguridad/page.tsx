@@ -4,6 +4,7 @@ import Link from "next/link"
 import { LegalPage, Pending } from "@/components/legal-page"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/seguridad" },
   title: "Seguridad y confidencialidad",
   description:
     "Medidas con las que WARF protege la web y el correo de las personas inscritas.",

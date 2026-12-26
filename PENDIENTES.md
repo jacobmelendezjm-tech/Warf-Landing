@@ -28,3 +28,9 @@ El banner ofrece «medición de audiencia» y el script solo se carga con consen
 ## 3. Datos oficiales de WARF
 
 En las páginas legales hay datos marcados como **«Pendiente de confirmar»** (razón social, NIF, domicilio, correo de contacto). Sustituirlos si el profesorado facilita datos oficiales.
+
+Se rellenan una sola vez, en `org` de `lib/site.ts` (correo y domicilio), y aparecen solos en las páginas legales y en los datos estructurados. Sin ellos, Is Agentic seguirá marcando incompleto el punto «Organization schema».
+
+## 4. Aparecer en Google al buscar «WARF»
+
+No depende del código. Dar de alta la web en Google Search Console, enviar `/sitemap.xml` y conseguir enlaces desde otras webs. «WARF» a secas compite con la Wisconsin Alumni Research Foundation; un dominio propio ayudaría.

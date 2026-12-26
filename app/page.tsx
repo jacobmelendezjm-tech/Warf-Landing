@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+
 import { RatWalk, TigerWalk, WolfWalk } from "@/components/landing/beast-walk"
 import { Community } from "@/components/landing/community"
 import { EmailContent } from "@/components/landing/email-content"
@@ -7,6 +9,11 @@ import { Mission } from "@/components/landing/mission"
 import { Principles } from "@/components/landing/principles"
 import { Signup } from "@/components/landing/signup"
 import { WhyJoin } from "@/components/landing/why-join"
+import { homeJsonLd } from "@/lib/json-ld"
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+}
 
 /**
  * Landing de WARF: 8 secciones en una única página.
@@ -16,6 +23,15 @@ import { WhyJoin } from "@/components/landing/why-join"
 export default function Page() {
   return (
     <>
+      {homeJsonLd.map((data) => (
+        <script
+          key={data["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+          }}
+        />
+      ))}
       <Hero />
       <Mission />
       {/* TigerWalk, RatWalk y WolfWalk son interludios visuales, fuera del
