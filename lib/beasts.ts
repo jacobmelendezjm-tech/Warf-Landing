@@ -1,4 +1,5 @@
 import frames from "./beast-frames.json"
+import steps from "./beast-steps.json"
 
 /** Un animal en 3D, ya pintado: 32 fotogramas de paso y 12 de gesto final. */
 export type Beast = {
@@ -7,8 +8,12 @@ export type Beast = {
   stride: number
   width: number
   height: number
-  /** Hueco bajo los pies, en anchos de imagen. */
-  sole: number
+  /** Parte del ciclo que cada pata pasa apoyada. */
+  duty: number
+  /** Altura del suelo de la escena dentro de la imagen, en anchos. */
+  ground: number
+  /** Dónde y cuándo pisa cada pata: x, y en anchos; off, desfase del paso. */
+  paws: { kind: string; off: number; x: number; y: number }[]
   /** Recorte de cada fotograma (izq., arriba, der., abajo), en anchos. */
   boxes: number[][]
 }
@@ -16,17 +21,18 @@ export type Beast = {
 export const WALK_FRAMES = 32
 export const CALL_FRAMES = 12
 
-const beast = (name: Beast["name"], stride: number): Beast => ({
+// Zancada y pisadas salen del mismo esqueleto y la misma cámara que pintan al
+// animal (scripts/blender/huellas.py): los pies no patinan y dejan la huella
+// justo donde han pisado.
+const beast = (name: Beast["name"]): Beast => ({
   name,
-  stride,
   ...frames[name],
+  ...steps[name],
 })
 
-// Zancada = recorrido del pie / parte del ciclo que pisa, visto por la cámara
-// (scripts/blender: bestias.py y render.py). Con ella los pies no patinan.
-export const TIGER = beast("tigre", 0.298)
-export const WOLF = beast("lobo", 0.278)
-export const RAT = beast("rata", 0.1327)
+export const TIGER = beast("tigre")
+export const WOLF = beast("lobo")
+export const RAT = beast("rata")
 
 /** Autoría de los modelos de partida (CC BY 4.0 exige citarla). */
 export const MODEL_CREDITS = [

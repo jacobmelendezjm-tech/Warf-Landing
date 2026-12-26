@@ -724,19 +724,20 @@ section:has([data-signup="done"]) .signup-halo {
 /* ------------------------------------------------------------------
    Paseos de animales (components/landing/walk-scene)
    La escena se fija con sticky; en calma mide lo que ocupa y ya está.
-   El JS escribe --walk-x (dónde va el animal), --p (progreso) y --call.
+   El lugar es una lámina pintada en Blender con la cámara del animal
+   (scripts/blender/entorno.py) y escala con él: --size manda en todo.
+   El JS escribe --p (progreso) y --call (gesto final).
    ------------------------------------------------------------------ */
 .walk {
   position: relative;
   height: 250svh;
 }
 .walk-stage {
-  --walk-x: 60%;
+  --size: min(120vw, 66rem, 128svh);
   --p: 0;
   --call: 0;
-  --ground: clamp(4rem, 12svh, 8rem);
-  --glow: rgb(220 38 38 / 0.2);
-  --spot-light: rgb(245 245 245 / 0.13);
+  /* Del borde de abajo a la línea que pisa el animal. */
+  --ground: min(clamp(4rem, 16svh, 10rem), var(--size) * 0.27);
   position: sticky;
   top: 0;
   isolation: isolate;
@@ -745,22 +746,13 @@ section:has([data-signup="done"]) .signup-halo {
   height: 100svh;
   min-height: 20rem;
   overflow: hidden;
-  /* Foco de estudio que acompaña al animal. */
-  background:
-    radial-gradient(
-      48rem 26rem at var(--walk-x) 78%,
-      var(--spot-light),
-      transparent 70%
-    ),
-    radial-gradient(
-      30rem 14rem at var(--walk-x) 88%,
-      var(--glow),
-      transparent 72%
-    ),
-    var(--stage);
+  background: linear-gradient(var(--sky-top), var(--sky) 62%);
 }
-html[data-theme="light"] .walk-stage {
-  --spot-light: rgb(255 255 255 / 0.9);
+.walk[data-beast="lobo"] .walk-stage {
+  --size: min(108vw, 58rem, 86svh);
+}
+.walk[data-beast="tigre"] .walk-stage {
+  --size: min(112vw, 62rem, 96svh);
 }
 .walk-copy {
   position: relative;
@@ -793,20 +785,107 @@ html[data-theme="light"] .walk-stage {
   opacity: 1;
   translate: 0 0;
 }
+
+/* El lugar: 2,8 × 1,6 animales, con el suelo a 0,3 del borde de abajo. */
+.walk-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.walk-plate {
+  --w: max(var(--size) * 2.8, 100vw);
+  position: absolute;
+  bottom: calc(var(--ground) - var(--w) * 0.3 / 2.8);
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 2.8 / 1.6;
+  background: var(--plate) center / 100% 100%;
+  pointer-events: none;
+  translate: -50% 0;
+}
+.walk-backdrop .walk-plate {
+  mask-image: linear-gradient(transparent, #000 24%);
+}
+/* Las láminas se descargan al acercarse la escena, y solo la del tema puesto. */
+.walk:not([data-near]) .walk-plate {
+  background-image: none;
+}
+.walk-plate-front {
+  z-index: 2;
+  bottom: calc(var(--w) * -0.3 / 2.8);
+  background-image: var(--plate-front);
+}
+.walk[data-beast="tigre"] .walk-stage {
+  --plate: url("/tigre/lugar/noche-fondo.avif");
+  --plate-front: url("/tigre/lugar/noche-frente.avif");
+  --sky: #451a16;
+  --sky-top: #170b0c;
+  --sun: radial-gradient(circle at 50% 40%, #ff5a3c, #dc2626 45%, #a81b1b);
+  --sun-glow: rgb(220 38 38 / 0.5);
+  --shade: 0.85;
+}
+html[data-theme="light"] .walk[data-beast="tigre"] .walk-stage {
+  --plate: url("/tigre/lugar/dia-fondo.avif");
+  --plate-front: url("/tigre/lugar/dia-frente.avif");
+  --sky: #ecd6b4;
+  --sky-top: #f6e9d3;
+  --sun: radial-gradient(circle, #fffaf0 40%, #ffeccb);
+  --sun-glow: rgb(255 236 200 / 0.9);
+  --shade: 0.75;
+}
+.walk[data-beast="rata"] .walk-stage {
+  --plate: url("/rata/lugar/noche-fondo.avif");
+  --plate-front: url("/rata/lugar/noche-frente.avif");
+  --sky: #465a57;
+  --sky-top: #1d2928;
+  --shade: 0.9;
+}
+html[data-theme="light"] .walk[data-beast="rata"] .walk-stage {
+  --plate: url("/rata/lugar/dia-fondo.avif");
+  --plate-front: url("/rata/lugar/dia-frente.avif");
+  --sky: #cfd0bb;
+  --sky-top: #e9ebdc;
+  --shade: 0.8;
+}
+.walk[data-beast="lobo"] .walk-stage {
+  --plate: url("/lobo/lugar/noche-fondo.avif");
+  --plate-front: url("/lobo/lugar/noche-frente.avif");
+  --sky: #30425a;
+  --sky-top: #0b111b;
+  --shade: 0.55;
+}
+@media (max-width: 767px) {
+  .walk[data-beast="tigre"] .walk-stage {
+    --plate: url("/tigre/lugar/noche-fondo-m.avif");
+    --plate-front: url("/tigre/lugar/noche-frente-m.avif");
+  }
+  html[data-theme="light"] .walk[data-beast="tigre"] .walk-stage {
+    --plate: url("/tigre/lugar/dia-fondo-m.avif");
+    --plate-front: url("/tigre/lugar/dia-frente-m.avif");
+  }
+  .walk[data-beast="rata"] .walk-stage {
+    --plate: url("/rata/lugar/noche-fondo-m.avif");
+    --plate-front: url("/rata/lugar/noche-frente-m.avif");
+  }
+  html[data-theme="light"] .walk[data-beast="rata"] .walk-stage {
+    --plate: url("/rata/lugar/dia-fondo-m.avif");
+    --plate-front: url("/rata/lugar/dia-frente-m.avif");
+  }
+  .walk[data-beast="lobo"] .walk-stage {
+    --plate: url("/lobo/lugar/noche-fondo-m.avif");
+    --plate-front: url("/lobo/lugar/noche-frente-m.avif");
+  }
+}
+.walk-ground {
+  height: var(--ground);
+}
 .walk-mover {
-  --size: min(120vw, 66rem, 128svh);
   position: relative;
   z-index: 1;
   width: var(--size);
-  /* Las patas cercanas pisan un poco por delante de la línea del suelo. */
-  margin-bottom: calc(var(--size) * (var(--sole) + 0.018) * -1);
+  /* El suelo de la imagen, sobre el suelo del lugar. */
+  margin-bottom: calc(var(--size) * var(--sole) * -1);
   will-change: transform;
-}
-.walk[data-beast="lobo"] .walk-mover {
-  --size: min(108vw, 58rem, 86svh);
-}
-.walk[data-beast="tigre"] .walk-mover {
-  --size: min(112vw, 62rem, 96svh);
 }
 /* Imagen quieta; el lienzo la releva en cuanto llegan los fotogramas. */
 .beast-figure {
@@ -823,118 +902,95 @@ html[data-theme="light"] .walk-stage {
 .beast-figure > canvas[data-live] + img {
   visibility: hidden;
 }
+/* La sombra que echa cada fotograma (scripts/blender/sombras.py). */
 .beast-shadow {
   position: absolute;
-  right: 8%;
-  bottom: calc(var(--size) * (var(--sole) - 0.022));
-  left: 14%;
-  height: calc(var(--size) * 0.055);
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.85), transparent);
+  bottom: calc(var(--size) * (var(--sole) - 0.13));
+  left: -10%;
+  width: 120%;
+  height: calc(var(--size) * 0.2);
+  background-size: 400% 1100%;
+  opacity: var(--shade, 0.8);
 }
-.walk[data-beast="rata"] .beast-shadow {
-  left: 44%;
-}
-html[data-theme="light"] .walk:not(.surface-dark) .beast-shadow {
-  opacity: 0.55;
-}
-.walk-ground {
-  height: var(--ground);
-  border-top: 1px solid rgb(var(--tone) / 0.28);
-  background: linear-gradient(rgb(var(--tone) / 0.05), transparent);
-}
-/* Huellas en Signal Red que van quedando detrás. */
+
+/* Huellas en Signal Red: una por pisada, donde pisó (paw-trail.ts). */
 .walk-trail {
   position: absolute;
-  inset-inline: 0;
-  bottom: calc(var(--ground) * 0.4);
-  height: 2.25rem;
-  opacity: 0.9;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='36' fill='%23dc2626'%3E%3Cg id='a'%3E%3Cellipse cx='16' cy='9' rx='5' ry='4'/%3E%3Ccircle cx='24' cy='4.5' r='1.7'/%3E%3Ccircle cx='26.5' cy='8' r='1.7'/%3E%3Ccircle cx='26' cy='12' r='1.7'/%3E%3Ccircle cx='22.5' cy='14.6' r='1.7'/%3E%3C/g%3E%3Cuse href='%23a' x='48' y='18'/%3E%3C/svg%3E")
-    repeat-x;
+  right: 0;
+  bottom: var(--ground);
+  left: 0;
+  height: 0;
 }
-.walk:not([data-beast="rata"]) .walk-trail {
-  height: 2.75rem;
-  bottom: calc(var(--ground) * 0.28);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='44' fill='%23dc2626'%3E%3Cg %3E%3Cg id='a'%3E%3Cellipse cx='20' cy='11' rx='7' ry='6.5'/%3E%3Cellipse cx='28' cy='3.4' rx='3.2' ry='2.3'/%3E%3Cellipse cx='32.5' cy='8' rx='3.2' ry='2.3'/%3E%3Cellipse cx='32.5' cy='14' rx='3.2' ry='2.3'/%3E%3Cellipse cx='28' cy='18.6' rx='3.2' ry='2.3'/%3E%3C/g%3E%3Cuse href='%23a' x='75' y='22'/%3E%3C/g%3E%3C/svg%3E");
+.walk[data-heading="left"] .walk-trail {
+  scale: -1 1;
 }
-.walk[data-beast][data-heading="left"] .walk-trail {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='44' fill='%23dc2626'%3E%3Cg transform='matrix(-1 0 0 1 150 0)'%3E%3Cg id='a'%3E%3Cellipse cx='20' cy='11' rx='7' ry='6.5'/%3E%3Cellipse cx='28' cy='3.4' rx='3.2' ry='2.3'/%3E%3Cellipse cx='32.5' cy='8' rx='3.2' ry='2.3'/%3E%3Cellipse cx='32.5' cy='14' rx='3.2' ry='2.3'/%3E%3Cellipse cx='28' cy='18.6' rx='3.2' ry='2.3'/%3E%3C/g%3E%3Cuse href='%23a' x='75' y='22'/%3E%3C/g%3E%3C/svg%3E");
-}
-.walk-backdrop {
+.paw {
   position: absolute;
-  inset: 0 0 var(--ground);
-  z-index: -1;
-  overflow: hidden;
+  width: calc(var(--size) * var(--paw));
+  /* Vistas casi a ras de suelo: se aplastan. */
+  aspect-ratio: 2.7;
+  background: var(--paw-shape) center / 100% 100%;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.22));
+  opacity: 0.92;
+  translate: -50% 50%;
+  animation: paw-in 350ms ease-out;
+}
+@keyframes paw-in {
+  from {
+    opacity: 0;
+  }
+}
+.walk[data-beast="tigre"] .paw {
+  --paw: 0.066;
+  --paw-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x2='0' y2='1'%3E%3Cstop stop-color='%238f1212'/%3E%3Cstop offset='.45' stop-color='%23dc2626'/%3E%3Cstop offset='1' stop-color='%23ef4037'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23r)' stroke='%233c0707' stroke-opacity='.35' stroke-width='1.2'%3E%3Cpath d='M14 50C14 30 28 24 42 30C54 35 60 42 60 50C60 58 54 65 42 70C28 76 14 70 14 50Z'/%3E%3Cellipse cx='54' cy='16' rx='11' ry='9' transform='rotate(28 54 16)'/%3E%3Cellipse cx='76' cy='32' rx='12' ry='9' transform='rotate(10 76 32)'/%3E%3Cellipse cx='76' cy='66' rx='12' ry='9' transform='rotate(-10 76 66)'/%3E%3Cellipse cx='54' cy='84' rx='11' ry='9' transform='rotate(-28 54 84)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.walk[data-beast="lobo"] .paw {
+  --paw: 0.062;
+  --paw-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x2='0' y2='1'%3E%3Cstop stop-color='%238f1212'/%3E%3Cstop offset='.45' stop-color='%23dc2626'/%3E%3Cstop offset='1' stop-color='%23ef4037'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23r)' stroke='%233c0707' stroke-opacity='.35' stroke-width='1.2'%3E%3Cpath d='M16 50C14 36 26 30 38 36C48 41 54 45 54 50C54 55 48 59 38 64C26 70 14 64 16 50Z'/%3E%3Cellipse cx='50' cy='20' rx='13' ry='8' transform='rotate(14 50 20)'/%3E%3Cellipse cx='76' cy='36' rx='13' ry='8' transform='rotate(6 76 36)'/%3E%3Cellipse cx='76' cy='64' rx='13' ry='8' transform='rotate(-6 76 64)'/%3E%3Cellipse cx='50' cy='80' rx='13' ry='8' transform='rotate(-14 50 80)'/%3E%3Cpath d='M66 23L74 26L66 27ZM92 37L99 39L92 40ZM92 60L99 61L92 63ZM66 73L74 74L66 77Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.walk[data-beast="rata"] .paw {
+  --paw: 0.034;
+  --paw-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x2='0' y2='1'%3E%3Cstop stop-color='%238f1212'/%3E%3Cstop offset='.45' stop-color='%23dc2626'/%3E%3Cstop offset='1' stop-color='%23ef4037'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23r)' stroke='%233c0707' stroke-opacity='.35' stroke-width='1.2'%3E%3Cellipse cx='28' cy='50' rx='14' ry='20' transform='rotate(0 28 50)'/%3E%3Cellipse cx='50' cy='14' rx='16' ry='5' transform='rotate(-38 50 14)'/%3E%3Cellipse cx='70' cy='34' rx='19' ry='5' transform='rotate(-12 70 34)'/%3E%3Cellipse cx='70' cy='64' rx='19' ry='5' transform='rotate(12 70 64)'/%3E%3Cellipse cx='50' cy='86' rx='16' ry='5' transform='rotate(38 50 86)'/%3E%3C/g%3E%3C/svg%3E");
+}
+.walk[data-beast="rata"] .paw[data-kind="hind"] {
+  --paw: 0.058;
+  aspect-ratio: 3.6;
+  --paw-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='r' x2='0' y2='1'%3E%3Cstop stop-color='%238f1212'/%3E%3Cstop offset='.45' stop-color='%23dc2626'/%3E%3Cstop offset='1' stop-color='%23ef4037'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23r)' stroke='%233c0707' stroke-opacity='.35' stroke-width='1.2'%3E%3Cellipse cx='30' cy='50' rx='26' ry='14' transform='rotate(0 30 50)'/%3E%3Cellipse cx='62' cy='14' rx='15' ry='5' transform='rotate(-40 62 14)'/%3E%3Cellipse cx='80' cy='32' rx='17' ry='5' transform='rotate(-14 80 32)'/%3E%3Cellipse cx='84' cy='50' rx='16' ry='5' transform='rotate(0 84 50)'/%3E%3Cellipse cx='80' cy='68' rx='17' ry='5' transform='rotate(14 80 68)'/%3E%3Cellipse cx='62' cy='86' rx='15' ry='5' transform='rotate(40 62 86)'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Tigre: sol en Signal Red que sube tras la hierba. */
+/* Tigre: el sol tras la bruma. */
 .walk-sun {
   position: absolute;
-  bottom: 0;
+  bottom: calc(var(--ground) + var(--size) * 0.5);
   left: 50%;
-  width: min(78vw, 62svh);
+  width: calc(var(--size) * 0.42);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: linear-gradient(#dc2626, #7f1414 78%);
-  box-shadow: 0 0 9rem rgb(220 38 38 / 0.35);
-  opacity: calc(0.5 + var(--p) * 0.4);
-  translate: -50% calc(78% - var(--p) * 48%);
+  background: var(--sun);
+  box-shadow:
+    0 0 calc(var(--size) * 0.05) var(--sun-glow),
+    0 0 calc(var(--size) * 0.28) var(--sun-glow);
+  filter: blur(calc(var(--size) * 0.004));
+  opacity: 0.85;
+  translate: -50% calc(30% - var(--p) * 30%);
   scale: calc(1 + var(--call) * 0.05);
 }
-.walk-grass {
-  position: absolute;
-  bottom: var(--ground);
-  left: -20%;
-  width: 160%;
-  height: 110px;
-  pointer-events: none;
-}
-.walk-grass-back {
-  color: #0d0b0a;
-  translate: calc(var(--p) * -5%) 0;
-}
-.walk-grass-front {
-  z-index: 2;
-  bottom: -30px;
-  color: #0a0908;
-  transform-origin: bottom;
-  scale: 1 1.15;
-  translate: calc(var(--p) * -11%) 0;
-}
 
-html[data-theme="light"] .walk-grass-back {
-  color: #8a827a;
-}
-html[data-theme="light"] .walk-grass-front {
-  color: #3b3531;
-}
-
-/* Lobo: noche, luna que se enciende con el aullido y sierra al fondo. */
-.walk[data-beast="lobo"] .walk-stage {
-  --glow: rgb(150 170 200 / 0.14);
-  --spot-light: rgb(245 245 245 / 0.13);
-  --stage: #171717;
-}
+/* Lobo: luna que se enciende con el aullido. */
 .walk-moon {
   position: absolute;
-  bottom: 12%;
-  left: 24%;
-  width: min(58vw, 44svh);
+  bottom: calc(var(--ground) + var(--size) * 0.46);
+  left: 62%;
+  width: calc(var(--size) * 0.19);
   aspect-ratio: 1;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 36%, rgb(0 0 0 / 0.14) 0 9%, transparent 11%),
-    radial-gradient(
-      circle at 60% 58%,
-      rgb(0 0 0 / 0.12) 0 14%,
-      transparent 17%
-    ),
-    radial-gradient(circle at 66% 28%, rgb(0 0 0 / 0.1) 0 6%, transparent 8%),
-    #efece4;
   box-shadow: 0 0 calc(4rem + var(--call) * 6rem)
-    rgb(239 236 228 / calc(0.3 + var(--call) * 0.4));
-  opacity: calc(0.16 + var(--p) * 0.08 + var(--call) * 0.12);
-  translate: -50% calc(45% - var(--p) * 45%);
+    rgb(200 218 240 / calc(0.25 + var(--call) * 0.35));
+  opacity: calc(0.55 + var(--p) * 0.15 + var(--call) * 0.3);
+  translate: -50% calc(30% - var(--p) * 30%);
+}
+.walk[data-near] .walk-moon {
+  background: url("/lobo/luna.webp") center / cover;
 }
 .walk-stars {
   position: absolute;
@@ -948,15 +1004,6 @@ html[data-theme="light"] .walk-grass-front {
     radial-gradient(1px 1px at 90px 170px, #f5f5f5, transparent);
   background-size: 330px 210px;
 }
-.walk-ridge {
-  position: absolute;
-  bottom: 0;
-  left: -6%;
-  width: 118%;
-  height: 24%;
-  fill: #101010;
-  translate: calc(var(--p) * 4%) 0;
-}
 
 html[data-motion="calm"] .walk {
   height: auto;
@@ -965,14 +1012,24 @@ html[data-motion="calm"] .walk-stage {
   position: relative;
   height: auto;
   gap: 2rem;
+  /* Centrado; si no cabe, se corta la cola y nunca la cabeza. */
+  --free: calc(100vw - var(--size));
+  --at: min(var(--free), var(--free) / 2);
 }
-/* Centrado; si no cabe, se corta la cola y nunca la cabeza. */
+html[data-motion="calm"] [data-heading="left"] .walk-stage {
+  --at: max(0px, var(--free) / 2);
+}
 html[data-motion="calm"] .walk-mover {
-  --free: calc(100% - var(--size));
-  margin-left: min(var(--free), var(--free) / 2);
+  margin-left: var(--at);
 }
-html[data-motion="calm"] [data-heading="left"] .walk-mover {
-  margin-left: max(0px, var(--free) / 2);
+/* Las huellas se miden desde donde se para: 1,03 animales. */
+html[data-motion="calm"] .walk-trail {
+  right: auto;
+  left: var(--at);
+  width: calc(var(--size) * 1.03);
+}
+html[data-motion="calm"] [data-heading="left"] .walk-trail {
+  left: calc(var(--at) - var(--size) * 0.03);
 }
 @media (max-width: 767px) {
   .walk {
@@ -986,38 +1043,30 @@ html[data-motion="calm"] [data-heading="left"] .walk-mover {
     font-size: min(5.4vw, 5rem, 14svh);
   }
 }
-/* En vertical, sol y luna dejan libre la columna de palabras. */
 @media (orientation: portrait) {
-  .walk[data-beast="rata"] .walk-mover {
+  .walk[data-beast="rata"] .walk-stage {
     --size: min(150vw, 78svh);
   }
-  .walk[data-beast="lobo"] .walk-mover {
+  .walk[data-beast="lobo"] .walk-stage {
     --size: min(112vw, 66svh);
   }
-  .walk[data-beast="tigre"] .walk-mover {
+  .walk[data-beast="tigre"] .walk-stage {
     --size: min(108vw, 62svh);
   }
-  .walk-sun {
-    width: min(74vw, 38svh);
-  }
+  /* La luna deja libre la columna de palabras. */
   .walk-moon {
     left: 80%;
-    bottom: 46%;
-    width: min(38vw, 26svh);
-  }
-  .walk-ridge {
-    height: 13%;
   }
 }
 /* Móvil apaisado: poco alto, así que el animal deja sitio al texto. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .walk[data-beast="rata"] .walk-mover {
+  .walk[data-beast="rata"] .walk-stage {
     --size: 100svh;
   }
-  .walk[data-beast="lobo"] .walk-mover {
+  .walk[data-beast="lobo"] .walk-stage {
     --size: 74svh;
   }
-  .walk[data-beast="tigre"] .walk-mover {
+  .walk[data-beast="tigre"] .walk-stage {
     --size: 68svh;
   }
 }

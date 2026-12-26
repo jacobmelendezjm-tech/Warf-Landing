@@ -19,6 +19,7 @@ const ORDER = [0, 2, 1, 3].flatMap((o) =>
  */
 export function playBeast(beast: Beast, root: Element) {
   const canvas = root.querySelector("canvas")
+  const shadow = root.querySelector<HTMLElement>(".beast-shadow")
   const ctx = canvas?.getContext("2d")
   const frames: (ImageBitmap | undefined)[] = Array(TOTAL)
   const abort = new AbortController()
@@ -91,6 +92,7 @@ export function playBeast(beast: Beast, root: Element) {
       (r - l) * width,
       (b - t) * width
     )
+    if (shadow) shadow.style.backgroundPosition = shadowCell(i)
     canvas.dataset.live = ""
   }
 
@@ -102,12 +104,22 @@ export function playBeast(beast: Beast, root: Element) {
   return { paint, stop }
 }
 
+/** La sombra de cada fotograma, en una lámina de 4 × 11. */
+const shadowCell = (i: number) =>
+  `${((i % 4) / 3) * 100}% ${(Math.floor(i / 4) / 10) * 100}%`
+
 /** Animal modelado en 3D y pintado con Blender (scripts/blender). */
 export function RenderedBeast({ beast }: { beast: Beast }) {
   const calm = useCalm()
   return (
     <div className="beast-figure">
-      <div className="beast-shadow" />
+      <div
+        className="beast-shadow"
+        style={{
+          backgroundImage: `url(/${beast.name}/sombra.webp)`,
+          backgroundPosition: shadowCell(calm === false ? 0 : TOTAL - 1),
+        }}
+      />
       {calm === false && <canvas />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

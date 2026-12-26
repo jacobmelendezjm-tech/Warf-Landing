@@ -6,6 +6,7 @@ import type { Beast } from "@/lib/beasts"
 import { useCalm } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
+import { END, REST, trackPaws } from "./paw-trail"
 import { playBeast, RenderedBeast } from "./rendered-beast"
 
 export type WalkState = {
@@ -24,10 +25,8 @@ type WalkSceneProps = {
   words: string[]
   /** Hacia dónde camina al bajar. */
   heading?: "right" | "left"
-  /** Decorado que queda detrás del animal. */
-  backdrop?: React.ReactNode
-  /** Decorado que pasa por delante. */
-  foreground?: React.ReactNode
+  /** Lo que hay en el cielo, tras el paisaje. */
+  sky?: React.ReactNode
 }
 
 /**
@@ -37,15 +36,16 @@ type WalkSceneProps = {
  * recorre, así que los pies no patinan. Al final, su gesto. En calma, la
  * escena es una imagen quieta.
  *
- * El decorado puede usar --p (0..1, progreso) y --call (0..1, gesto final).
+ * El lugar (.walk-plate) está pintado con la misma cámara que el animal, así
+ * que ambos comparten suelo. El cielo puede usar --p (0..1, progreso) y --call
+ * (0..1, gesto final).
  */
 export function WalkScene({
   beast,
   eyebrow,
   words,
   heading = "right",
-  backdrop,
-  foreground,
+  sky,
 }: WalkSceneProps) {
   const wrapRef = React.useRef<HTMLDivElement>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
@@ -83,14 +83,16 @@ export function WalkScene({
     if (calm !== false) {
       mover.style.transform = ""
       figure.style.transform = `scaleX(${dir})`
-      trail.style.clipPath = ""
+      const still = trackPaws(beast, trail)
+      still.walk(1, REST, -8)
       stage.style.setProperty("--p", "1")
       stage.style.setProperty("--call", "1")
       spans.forEach((s) => (s.dataset.on = ""))
-      return
+      return still.clear
     }
 
     const { paint, stop } = playBeast(beast, figure)
+    const paws = trackPaws(beast, trail)
     let stageW = 0
     let stageH = 0
     let beastW = 0
@@ -110,9 +112,10 @@ export function WalkScene({
       return clamp((lead - r.top) / (r.height - stageH + lead))
     }
     // x se mide siempre en el sentido de la marcha.
-    const endX = () => stageW - beastW * 1.03
+    const endX = () => stageW - beastW * END
+    const startX = () => -beastW * 0.8
     const targetX = (p: number) => {
-      const from = -beastW * 0.8
+      const from = startX()
       // Reserva el último tramo para el gesto, ya parado.
       return from + (endX() - from) * clamp(p / 0.88)
     }
@@ -149,18 +152,15 @@ export function WalkScene({
       figure.style.transform = `scaleX(${(flip * dir).toFixed(3)}) scaleY(${(1 + Math.sin(now / 900) * 0.003 * (1 - pace)).toFixed(4)})`
       // El paso sale de la posición: el pie apoyado no patina y siempre llega
       // al final con las patas listas para el gesto.
-      const phase =
-        ((x - endX()) * Math.sign(flip)) / (beast.stride * beastW) + 0.01
+      const way = flip < 0 ? -1 : 1
+      const phaseAt = (at: number) =>
+        ((at - endX()) * way) / (beast.stride * beastW) + REST
+      const phase = phaseAt(x)
       paint({ phase, call })
+      // Al volver al principio, el suelo queda limpio para otro paseo.
+      if (p === 0) paws.clear()
+      else paws.walk(way, phase, way > 0 ? phaseAt(startX()) : phase)
 
-      const cut = `${Math.max(0, stageW - x - beastW * 0.42).toFixed(0)}px`
-      trail.style.clipPath =
-        dir > 0 ? `inset(0 ${cut} 0 0)` : `inset(0 0 0 ${cut})`
-      const nose = x + beastW * 0.6
-      stage.style.setProperty(
-        "--walk-x",
-        `${(dir > 0 ? nose : stageW - nose).toFixed(0)}px`
-      )
       stage.style.setProperty("--p", p.toFixed(4))
       stage.style.setProperty("--call", call.toFixed(3))
       spans.forEach((s, i) => {
@@ -186,6 +186,7 @@ export function WalkScene({
       io.disconnect()
       ro.disconnect()
       stop()
+      paws.clear()
     }
   }, [calm, near, heading, beast])
 
@@ -198,17 +199,21 @@ export function WalkScene({
       )}
       data-beast={beast.name}
       data-heading={heading}
+      data-near={near || undefined}
     >
-      <div ref={stageRef} className="walk-stage">
-        {backdrop && (
-          <div aria-hidden="true" className="walk-backdrop">
-            {backdrop}
-          </div>
-        )}
+      <div
+        ref={stageRef}
+        className="walk-stage"
+        style={{ "--sole": beast.ground } as React.CSSProperties}
+      >
+        <div aria-hidden="true" className="walk-backdrop">
+          {sky}
+          <div className="walk-plate" />
+        </div>
         <div className="walk-copy container-warf">
           <p className="flex items-center gap-4">
             <span className="brand-bar" aria-hidden="true" />
-            <span className="eyebrow text-cloud/70">{eyebrow}</span>
+            <span className="eyebrow text-cloud/85">{eyebrow}</span>
           </p>
           <p ref={wordsRef} className="walk-words">
             {words.map((w) => (
@@ -221,11 +226,7 @@ export function WalkScene({
 
         <div aria-hidden="true" className="relative">
           <div ref={trailRef} className="walk-trail" />
-          <div
-            ref={moverRef}
-            className="walk-mover"
-            style={{ "--sole": beast.sole } as React.CSSProperties}
-          >
+          <div ref={moverRef} className="walk-mover">
             <div ref={figureRef} className="origin-bottom">
               <div style={{ aspectRatio: `${beast.width} / ${beast.height}` }}>
                 {near && <RenderedBeast beast={beast} />}
@@ -233,7 +234,7 @@ export function WalkScene({
             </div>
           </div>
           <div className="walk-ground" />
-          {foreground}
+          <div className="walk-plate walk-plate-front" />
         </div>
       </div>
     </div>

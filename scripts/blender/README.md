@@ -14,3 +14,19 @@ Blender 5.3 sin ventana (`blender -b --factory-startup --python …`).
 cámara y los bigotes. Los modelos de partida (CC BY 4.0) están citados en
 `lib/beasts.ts` y en el aviso legal; no se
 guardan en el repositorio. Copia local de trabajo: `modelos-3d/` (fuera de git).
+
+## El suelo que pisan
+
+Lugar, sombra y huellas usan la misma cámara y el mismo esqueleto que el animal;
+si cambian `bestias.py` o `vista` en `pieles.py`, hay que rehacer los tres.
+
+1. `python huellas.py`: calcula dónde y cuándo pisa cada pata y la zancada, y
+   escribe `lib/beast-steps.json` (lo usa `components/landing/paw-trail.ts`).
+2. `entorno.py`: pinta el lugar de cada escena (2800 px, 110 muestras), en dos
+   capas: `fondo` y `frente` (la hierba que tapa las patas).
+3. `sombras.py`: la sombra de cada fotograma con el sol de esa escena.
+4. `python empaquetar_entorno.py <láminas> <sombras>`: deja todo en
+   `public/<animal>/lugar/` y `public/<animal>/sombra.webp`.
+
+Vegetación, rocas y suelos: Poly Haven (CC0). Luna (`public/lobo/luna.webp`):
+mapa LROC de la NASA. Los modelos se descargan aparte; no están en el repositorio.
