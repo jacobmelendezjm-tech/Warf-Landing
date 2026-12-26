@@ -12,6 +12,21 @@ import type { NextApiRequest, NextApiResponse } from "next"
  */
 const FILE = /^_next\/static\/(?:[\w~-]+\/)*[\w.~-]+\.(js|css)$/
 
+/** Pasa los archivos de código de <head> al final de <body>. */
+function scriptsLast(html: string) {
+  const cut = html.indexOf("</head>")
+  const end = html.lastIndexOf("</body>")
+  if (cut < 0 || end < cut) return html
+  const moved: string[] = []
+  const head = html
+    .slice(0, cut)
+    .replace(/<script\b[^>]*\ssrc="[^"]*"[^>]*><\/script>/g, (tag) => {
+      moved.push(tag)
+      return ""
+    })
+  return head + html.slice(cut, end) + moved.join("") + html.slice(end)
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -40,7 +55,7 @@ export default async function handler(
       : type.includes("text/html") && text.includes("</html>")
     if (source.status !== 200 || !good) throw new Error("respuesta inesperada")
 
-    const body = gzipSync(text, { level: 9 })
+    const body = gzipSync(isFile ? text : scriptsLast(text), { level: 9 })
     const etag = `"${createHash("sha1").update(body).digest("base64url")}"`
     res.setHeader("Content-Type", type)
     res.setHeader("ETag", etag)

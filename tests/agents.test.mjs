@@ -138,6 +138,9 @@ test("la primera carga es ligera y llega en gzip", async (t) => {
   const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map((m) => m[0])
   const scripts = tags.filter((s) => /\ssrc=/.test(s) && !/nomodule/i.test(s))
   const styles = tags.filter((s) => /rel="stylesheet"/.test(s))
+  assert.ok(scripts.length >= 2, "faltan archivos de código")
+  const head = html.slice(0, html.indexOf("</head>"))
+  assert.doesNotMatch(head, /<script\b[^>]*\ssrc=/, "código en la cabecera")
   assert.ok(scripts.length <= 3, `${scripts.length} archivos de código`)
   assert.ok(styles.length <= 2, `${styles.length} archivos de estilos`)
   for (const tag of [...scripts, ...styles]) {
