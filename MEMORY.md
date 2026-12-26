@@ -1,7 +1,14 @@
 # MEMORY — WARF Landing
 
 Bitácora viva del proyecto. Quien retome el trabajo (persona o IA) debe leer esto primero.
-Se actualiza en cada avance. Última actualización: 2026-12-25.
+Se actualiza en cada avance. Última actualización: 2026-12-26.
+
+## Por dónde seguir (cierre del 2026-12-26)
+
+- **Publicado y aprobado:** todo lo hecho hasta hoy está en `main` (código: `6d5bd89`) y en Vercel.
+- **Notas confirmadas por el usuario:** Is Agentic 100, Pingdom 100 (Londres), PageSpeed 100 en móvil y escritorio.
+- **Siguiente paso propuesto:** base de datos de inscripciones (`PENDIENTES.md` §1). **El formulario publicado aún no guarda los correos de forma permanente.** Falta que el usuario elija dónde; no crear nada en Supabase sin su visto bueno.
+- Después: analítica, datos oficiales y Google (`PENDIENTES.md` §2-§4).
 
 ## Qué es
 
@@ -25,21 +32,25 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 1. Todo se revisa primero en **http://localhost:3000** (`npm run dev`; el usuario suele tener ya uno abierto).
 2. **No se hace push ni deploy** hasta que el usuario lo apruebe.
 3. Actualizar este archivo después de cada avance.
+4. Cada aprobación vale solo para ese cambio: hay que volver a preguntar en el siguiente.
+5. Los cambios arriesgados (entrega de archivos, caché) se prueban antes en una vista previa de Vercel (rama aparte).
+6. No se inventan datos oficiales de WARF (correo, domicilio, NIF).
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack) + TypeScript + Tailwind v4.
 - shadcn/ui, preset `b27GcrRo` (estilo `base-rhea`, Base UI, iconos lucide). `cn` viene del paquete `cn`.
+- Movimiento: `gsap`, `lenis`, `three` (puntillismo de la portada), `remotion` (manifiesto y bienvenida), `boopface` 0.10.3 fijada (caras de animales).
 - `@vercel/analytics` (solo se carga con consentimiento) y `server-only`.
 - Skill de agente `shadcn` en `.agents/skills/` (enlazada en `.claude/skills/`).
-- Comandos: `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format`.
+- Comandos: `npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run format` · `npm run test:agents` (ver «Rendimiento»).
 
 ## Mapa del código
 
 | Ruta | Qué es |
 |---|---|
-| `app/layout.tsx` | Inter 300/700/900, `lang="es"`, clase `dark`, banner de cookies (primero en el DOM), cabecera, pie |
-| `app/page.tsx` | Las 8 secciones, en orden |
+| `app/layout.tsx` | Inter 300/700/900 (letra provisional «Inter Espera» en `globals.css`), `lang="es"`, tema claro/oscuro, banner de cookies (primero en el DOM), cabecera, pie |
+| `app/page.tsx` | Las 8 secciones y los 3 paseos de animales, en orden |
 | `components/landing/*.tsx` | `hero` · `mission` · `principles` · `why-join` · `community` · `email-content` · `faq` · `signup` |
 | `components/signup-form.tsx` | Formulario (cliente): validación en vivo, errores accesibles, foco, confirmación |
 | `app/actions.ts` | Server actions `subscribe` y `unsubscribe` (validan también en servidor) |
@@ -49,10 +60,33 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 | `components/legal-page.tsx` | Plantilla legal + `<Pending/>` + tabla del responsable |
 | `app/{aviso-legal,privacidad,cookies,condiciones-de-uso,uso-responsable-ia,seguridad,contacto-legal}` | Las 7 páginas legales |
 | `app/baja` | Página para darse de baja (respuesta neutra, no revela si el correo existía) |
-| `lib/site.ts` | Datos de la organización (pendientes), texto del consentimiento, enlaces |
+| `app/sobre-warf` | «Sobre WARF»: explica que es un prototipo académico |
+| `lib/site.ts` | Datos de la organización (pendientes), lista `pages`, texto del consentimiento, enlaces |
+| `components/motion/motion-layer.tsx` | Animaciones por atributos `data-*` |
+| `components/landing/hero-particles.tsx` + `hero-scene.worker.ts` | Puntillismo de la rata, en un Web Worker |
+| `components/landing/{beast-walk,walk-scene,rendered-beast}.tsx`, `paw-trail.ts` | Paseos del tigre, la rata y el lobo; huellas |
+| `lib/beasts.ts`, `lib/beast-frames.json`, `lib/beast-steps.json` | Datos de los animales y créditos de los modelos |
+| `components/boop/` | Caras de animales (manada, zorro de las preguntas, gato del formulario) |
+| `remotion/`, `components/video/`, `video/film/` | Manifiesto, bienvenida y película de 20 s |
+| `lib/theme.ts`, `lib/boot.ts`, `components/theme-toggle.tsx` | Modo claro / oscuro |
+| `pages/api/gzip.ts` + `next.config.ts` | Entrega de la portada en gzip, con estilos dentro y código diferido; cachés |
+| `proxy.ts`, `lib/markdown.ts`, `lib/json-ld.ts`, `app/{llms.txt,sitemap.ts,robots.ts}` | Web preparada para asistentes de IA y buscadores |
+| `tests/agents.test.mjs` | 9 pruebas de lo anterior |
+| `scripts/blender/` | Cómo se pintan los animales y sus lugares (tiene su README) |
 | `app/globals.css` | Tokens de marca, `.surface-light` (secciones claras), retícula `.grid-warf` 12 col |
 | `public/brand/` | Logos blanco y negro (PNG transparentes, extraídos de la guía) |
 | `public/photos/` | Fotos de la guía (rata, lobo, ciervo, comunidad, parche, pancarta) en WebP |
+
+## Rendimiento: cómo no perder el 100
+
+- **Portada en la carga inicial:** nada de archivos de código ni estilos externos antes del evento `load`. Pingdom tiene una regla oculta (`ycdn`) que resta 10 puntos por cada uno.
+- Componente de cliente nuevo en la portada → añadirlo a `components/home-bundle.ts`. Lo pesado, con `lib/lazy.ts`.
+- Página nueva → añadirla a `pages` en `lib/site.ts`.
+- Imagen de animales cambiada → subir `ART` en `lib/beasts.ts` y el `?v=` de `globals.css` (se guardan un año en el navegador).
+- Otra letra u otro grosor → ajustar «Inter Espera» en `globals.css`, o el titular se moverá al cargar.
+- **Pruebas:** `npm run build`, `npx next start -p 3100` y `BASE_URL=http://localhost:3100 npm run test:agents`. Repetir con `BASE_URL=https://warf-landing.vercel.app` tras publicar. No usar el servidor de desarrollo: no refleja la entrega real.
+- **Pingdom:** probar desde Londres; añadir `?v=N` a la dirección si enseña un resultado guardado.
+- **PageSpeed:** limita las peticiones automáticas (429); la nota oficial la saca el usuario y varía un punto entre pasadas. Lighthouse local con `--disable-gpu` sirve para comparar, no para predecir: en móvil da 80-88 con la web a 100.
 
 ## Cumplimiento de la rúbrica (verificado en localhost)
 
@@ -81,9 +115,12 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - [x] Verificación en localhost (escritorio y móvil).
 - [x] Revisión del usuario en localhost (aprobada).
 - [x] Primer commit `02262df` + push a `main` → desplegado en https://warf-landing.vercel.app (todas las rutas 200, 404 correcto).
-- [~] **Mejorar la estética de la página**: rediseño premium hecho en localhost el 2026-12-15 (opción A). Aprobado por el usuario y desplegado en Vercel el 2026-12-15.
+- [x] **Mejorar la estética de la página**: rediseño premium hecho en localhost el 2026-12-15 (opción A). Aprobado por el usuario y desplegado en Vercel el 2026-12-15.
+- [x] Animales en 3D con media vuelta, huellas y lugares realistas; modo claro / oscuro.
+- [x] Is Agentic 100, Pingdom 100 y PageSpeed 100 (2026-12-26, confirmado por el usuario).
 - [ ] Base de datos de inscripciones: aplazada por el usuario hasta después de la estética. Ver `PENDIENTES.md`.
 - [ ] Activar Analytics en el panel de Vercel (o quitar la categoría opcional del banner).
+- [ ] Datos oficiales de WARF y alta en Google Search Console (`PENDIENTES.md` §3 y §4).
 - [ ] Comprobar la URL publicada en una ventana privada, en escritorio y móvil.
 
 ## Decisiones
@@ -92,7 +129,7 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - 2026-12-14: el almacenamiento de inscripciones (Supabase) se deja para el final, a petición del usuario. Ver `PENDIENTES.md`.
 - 2026-12-14: el preset de Vercel estaba en «Other»; se fuerza Next.js con `vercel.json`.
 - 2026-12-14: `Consignas/`, `.agents/` y `.claude/` no se suben al repo.
-- 2026-12-14: modo oscuro fijo (dark-first de la guía); se eliminó el `ThemeProvider` y el atajo de teclado «d».
+- 2026-12-14 (sustituida el 2026-12-26 por el modo claro / oscuro): modo oscuro fijo (dark-first de la guía); se eliminó el `ThemeProvider` y el atajo de teclado «d».
 - 2026-12-14: texto blanco `#fff` sobre Signal Red en botones (4,8:1, AA); Cloud daría 4,4:1.
 - 2026-12-14: errores en `#f87171` sobre oscuro (el rojo de marca no llega a 4,5:1 en texto pequeño).
 - 2026-12-14: cookie opcional = medición de audiencia con Vercel Web Analytics, así el banner ofrece aceptar, rechazar y configurar de verdad.
@@ -152,4 +189,5 @@ Se entrega **solo la URL pública de Vercel**. La corrección se hace desde esa 
 - 2026-12-26 (11): el HAR de Pingdom y las tres notas apuntan a que lo que resta es «Put JavaScript at bottom», que no sale en su lista: `pages/api/gzip.ts` pasa los archivos de código de `<head>` al final de `<body>`. Aprobado por el usuario y **subido a `main`**.
 - 2026-12-26 (12): Pingdom sigue en **97**; (10) y (11) no eran la causa. Medido con su propia API: resta la regla oculta `ycdn` («Use a CDN»), que no reconoce a Vercel (otras webs `*.vercel.app` sacan 0) y quita 10 puntos por cada archivo de código o estilos de la carga inicial (había 5; con uno solo ya sería 99). `pages/api/gzip.ts` mete los estilos dentro de la portada y pide el código tras el evento `load`, o antes si hay interacción. Coste medido en móvil lento simulado: responde aprox. 1 s más tarde. Pingdom da **100** en una vista previa. Aprobado por el usuario y **subido a `main`**.
 - 2026-12-26 (13): PageSpeed (informe del usuario de las 11:56: escritorio 94/97/100/100, móvil 99/100/100/100). Cambios: el puntillismo de la portada corre en un Web Worker (`components/landing/hero-scene.worker.ts`) y sin tarjeta gráfica se queda la foto; la entrada de la portada es CSS (`data-enter`); `MotionLayer` prepara las animaciones por tandas; las palabras de la misión parten de 0,6 de opacidad (contraste); los vídeos de Remotion van con `initiallyMuted` (sin AudioContext). Corrige dos fallos de (12): un archivo de código y los estilos se descargaban dos veces (`pages/api/gzip.ts` ahora marca los scripts `async` y deja enlaces de estilos desactivados como señal para React). Lighthouse local sin gráfica: escritorio 100 en todo; móvil 83-86 en rendimiento (la web publicada, 76 en las mismas condiciones) y 100 en el resto. Aprobado por el usuario y **subido a `main`** (vista previa: Pingdom 100, 8 pruebas bien).
-- 2026-12-26 (14): PageSpeed del usuario: todo 100 salvo rendimiento de escritorio (99). Causa probable: al llegar tarde Inter, el titular cambiaba 86 px de alto (CLS 0,04-0,05 intermitente). Ahora «Inter Espera» (`globals.css`) ajusta Arial por grosor (300/700/900) y `layout.tsx` usa `adjustFontFallback: false`. Aprobado por el usuario y **subido a `main`**.
+- 2026-12-26 (14): PageSpeed del usuario: todo 100 salvo rendimiento de escritorio (99). Causa probable: al llegar tarde Inter, el titular cambiaba 86 px de alto (CLS 0,04-0,05 intermitente). Ahora «Inter Espera» (`globals.css`) ajusta Arial por grosor (300/700/900) y `layout.tsx` usa `adjustFontFallback: false`. Aprobado por el usuario y **subido a `main`**. Confirmado por el usuario: PageSpeed 100 en todo (móvil y escritorio).
+- 2026-12-26 (15): cierre de la sesión. Puestos al día `MEMORY.md`, `PENDIENTES.md` y `README.md` a petición del usuario.

@@ -1,21 +1,39 @@
-# Next.js template
+# WARF Landing
 
-This is a Next.js template with shadcn/ui.
+Landing de **WARF (World Animals Rights Foundation)**, hecha como práctica de DAW2. Explica qué defiende la organización e invita a unirse gratis a su comunidad. Es un prototipo académico.
 
-## Adding components
+**Web publicada:** https://warf-landing.vercel.app
 
-To add components to your app, run the following command:
+## Ponerla en marcha
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev
 ```
 
-This will place the ui components in the `components` directory.
+Se abre en http://localhost:3000.
 
-## Using components
+| Comando | Para qué |
+|---|---|
+| `npm run build` | Compilar la versión de producción |
+| `npm run lint` · `npm run typecheck` | Revisar el código |
+| `npm run format` | Dar formato |
+| `npm run test:agents` | Probar la entrega de la web; con `BASE_URL=…` se elige cuál |
 
-To use the components in your app, import them as follows:
+Las pruebas de carga y caché solo son fiables con la versión de producción (`npm run build` y `npx next start -p 3100`) o con la web publicada.
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+## Tecnología
+
+Next.js 16, React 19, TypeScript, Tailwind v4 y shadcn/ui. Animación con GSAP, Lenis, Three.js y Remotion; animales pintados en Blender.
+
+## Documentación
+
+- [MEMORY.md](MEMORY.md): estado, decisiones, mapa del código e historial. **Leer primero.**
+- [PENDIENTES.md](PENDIENTES.md): lo que falta por hacer.
+- [scripts/blender/README.md](scripts/blender/README.md): cómo se hacen los animales.
+
+Cada `push` a `main` publica en Vercel, así que antes se revisa en localhost.
+
+## Créditos
+
+Los modelos 3D de partida tienen licencia CC BY 4.0 y se citan en el aviso legal de la web. Vegetación y suelos de Poly Haven (CC0); la luna es un mapa de la NASA.
