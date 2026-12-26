@@ -4,6 +4,7 @@ import * as React from "react"
 import type { BoopFace as BoopFaceElement } from "boopface"
 // Solo tipos: añade <boop-face> a JSX. No empaqueta nada.
 import type {} from "boopface/react"
+import { useNear } from "@/lib/lazy"
 import { useCalm } from "@/lib/motion"
 
 import {
@@ -52,6 +53,7 @@ export const AnimalFace = React.forwardRef<BoopFaceElement | null, Props>(
     const el = React.useRef<BoopFaceElement>(null)
     const [ready, setReady] = React.useState(false)
     const calm = useCalm()
+    const near = useNear(el)
 
     // Los métodos (play, startWaiting…) solo existen una vez definido el tag.
     React.useImperativeHandle(
@@ -81,6 +83,7 @@ export const AnimalFace = React.forwardRef<BoopFaceElement | null, Props>(
     }, [size, a, calm])
 
     React.useEffect(() => {
+      if (!near) return
       let alive = true
       loadBoopFace().then(
         () => alive && setReady(true),
@@ -89,7 +92,7 @@ export const AnimalFace = React.forwardRef<BoopFaceElement | null, Props>(
       return () => {
         alive = false
       }
-    }, [])
+    }, [near])
 
     // Orejas, hocico y bigotes. Dan relieve a la vista 2D, que es la única
     // que admite dibujar dentro de la cabeza.

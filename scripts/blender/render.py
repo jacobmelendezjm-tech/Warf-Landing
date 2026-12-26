@@ -2,7 +2,8 @@
 
 Pinta el animal con pelo de verdad (una curva por pelo) y fondo transparente.
 <trabajo> tiene <animal>2.blend, <animal>-w.npz (pesos.py) y <animal>-col4.png (color).
-Fotograma: "p12/32" = paso 12 de un ciclo de 32; "g5/16" = gesto final 5 de 16.
+Fotograma: "p12/32" = paso 12 de un ciclo de 32; "g5/16" = gesto final 5 de 16;
+"v3/28" = media vuelta; "r12/32" = paso 12 de regreso.
 """
 import os
 import sys
@@ -30,6 +31,7 @@ V = np.empty(n * 3, "f")
 me.vertices.foreach_get("co", V)
 V = V.reshape(-1, 3).astype(float)
 W = np.load(f"{work}/{name}-w.npz")["w"].astype(float)
+W = bestias.separa_cola(name, V, W)
 names = [b[0] for b in bestias.bones(name)]
 B = [(b[0].split(".")[0].rstrip("0123456789"), np.array(b[1]), np.array(b[2])) for b in bestias.bones(name)]
 me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
@@ -325,10 +327,7 @@ sc.render.image_settings.color_mode = "RGBA"
 H = np.c_[V, np.ones(n)]
 for f in frames:
     i, m = map(int, f[1:].split("/"))
-    if f[0] == "p":
-        P = bestias.pose(name, i / m)
-    else:
-        P = bestias.gesto(name, i / (m - 1))
+    P = bestias.fotograma(name, f)
     X = np.einsum("vb,bij,vj->vi", W, P[:, :3], H, optimize=True)
     me.vertices.foreach_set("co", X.astype("f").ravel())
     me.update()

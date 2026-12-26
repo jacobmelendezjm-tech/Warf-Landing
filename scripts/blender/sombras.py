@@ -32,6 +32,7 @@ V = np.empty(n * 3, "f")
 me.vertices.foreach_get("co", V)
 H = np.c_[V.reshape(-1, 3).astype(float), np.ones(n)]
 W = np.load(f"{work}/{name}-w.npz")["w"].astype(float)
+W = bestias.separa_cola(name, H[:, :3], W)
 ob.visible_camera = False
 bpy.ops.mesh.primitive_plane_add(size=40)
 bpy.context.object.is_shadow_catcher = True
@@ -53,7 +54,7 @@ entorno.motor(sc, int(spp), 0)
 sc.render.resolution_x, sc.render.resolution_y = PX, math.ceil(PX * (ARRIBA + ABAJO) / ANCHO)
 for f in frames:
     i, m = map(int, f[1:].split("/"))
-    P = bestias.pose(name, i / m) if f[0] == "p" else bestias.gesto(name, i / (m - 1))
+    P = bestias.fotograma(name, f)
     X = np.einsum("vb,bij,vj->vi", W, P[:, :3], H, optimize=True)
     if f[0] == "p" and i == 0:
         print("INFO suela z min", X[:, 2].min(), flush=True)

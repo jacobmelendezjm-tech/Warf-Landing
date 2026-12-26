@@ -56,6 +56,24 @@ def bones(name):
     return B
 
 
+def separa_cola(name, V, W):
+    """Retoque de pesos.py: en la figura de partida la cola del tigre roza el
+    talón izquierdo y se contagiaban los pesos (el talón salía tirando de la cola)."""
+    if name != "tigre":
+        return W
+    names = [b[0].split(".")[0] for b in bones(name)]
+    cola = [i for i, n in enumerate(names) if n.startswith("cola")]
+    pata = [i for i, n in enumerate(names) if n in ("muslo", "pierna", "pie", "garra")]
+    W = W.copy()
+    c, p = W[:, cola].sum(1), W[:, pata].sum(1)
+    low = (V[:, 2] < .5) & (c > 0) & (p > 0)  # más arriba, en la grupa, sí se mezclan
+    for mine, other in ((pata, cola), (cola, pata)):
+        r = low & (W[:, mine].sum(1) >= W[:, other].sum(1))
+        W[np.ix_(r, mine)] *= ((c + p)/np.maximum(W[:, mine].sum(1), 1e-9))[r, None]
+        W[np.ix_(r, other)] = 0
+    return W
+
+
 def R(ax, d):
     a = np.radians(d)
     c, s = np.cos(a), np.sin(a)
@@ -91,7 +109,7 @@ def ang(v):
     return np.degrees(np.arctan2(v[2], v[1]))
 
 
-def leg(J, mats, top, kind, g, ph, w):
+def leg(J, mats, top, kind, g, ph, w, giro=None):
     """Resuelve una pata. J: articulaciones en reposo; top: matriz que lleva la primera."""
     J = [np.array(j, float) for j in J]
     hip, knee, ank, ball, toe = J
@@ -119,10 +137,19 @@ def leg(J, mats, top, kind, g, ph, w):
     if g.get("planta"):  # la rata apoya el pie entero
         a = a*.35 + 58 if kind == "hind" else a*.6 + 22
     x = ball[0]
+    dx = yaw = 0.
+    if giro:  # en la vuelta, el pie apoyado se queda clavado mientras el cuerpo gira
+        qx, y, yaw = giro.pie(x, cy + y*giro.anda, ph, d)
+        dx, y = qx - x, y - cy
+        yaw = 22*np.tanh(yaw/22)
     B = np.array([x, cy + y, 0.])
     B[2] = g["suelo"][kind] + z + max(0, np.sin(np.radians(max(tp, 0))))*abs(toe[1] - ball[1])*.55
     m = np.hypot(*(ank - ball)[1:])
     H = (top @ np.r_[hip, 1])[:3]
+    if dx:  # la pata se abre desde la cadera: más larga y después inclinada
+        h = H[2] - B[2]
+        dx = .5*h*np.tanh(dx/(.5*h))
+        B[2] -= np.hypot(h, dx) - h
     K = B + [ank[0] - ball[0], m*np.sin(np.radians(a)), m*np.cos(np.radians(a))]
     l1, l2 = np.hypot(*(knee - hip)[1:]), np.hypot(*(ank - knee)[1:])
     v = (K - H)[1:]
@@ -144,11 +171,57 @@ def leg(J, mats, top, kind, g, ph, w):
     rot = lambda new, old: R(0, ang(new) - ang(old))
     K[0] = E[0] + (ank[0] - knee[0])
     B[0] = x
-    mats += [M(rot(E - H, knee - hip), hip, H), M(rot(K - E, ank - knee), knee, E),
-             M(rot(B - K, ball - ank), ank, K), M(R(0, tp), ball, B)]
+    Q = np.eye(4)
+    if dx:
+        Q = M(R(1, -np.degrees(np.arctan2(dx, h))), H, H)
+    mats += [Q @ M(rot(E - H, knee - hip), hip, H), Q @ M(rot(K - E, ank - knee), knee, E),
+             Q @ M(rot(B - K, ball - ank), ank, K), M(R(2, yaw) @ R(0, tp), ball, (Q @ np.r_[B, 1])[:3])]
 
 
-def pose(name, t, walk=1., call=0., breath=0.):
+class Giro:
+    """Media vuelta de cara a la cámara, u: 0..1, dando PASOS ciclos de paso.
+
+    Va de andar hacia un lado a andar hacia el otro con el mismo escorzo.
+    """
+    PASOS = 2
+    TOTAL = -2*(90 - np.degrees(np.arctan2(.34, 1)))
+
+    def __init__(self, u):
+        self.u = u
+        self.e = np.sin(np.pi*u**.85)  # cuánto se curva: primero, y al final nada
+        self.anda = 1 - .8*np.sin(np.pi*u)
+
+    @classmethod
+    def cuerpo(cls, u):
+        """Dónde está el cuerpo: gira y se aparta un poco para no echarse encima."""
+        u = np.clip(u, 0, 1)
+        s = u**3*(u*(6*u - 15) + 10)
+        lejos = .30*np.sin(np.pi*s)
+        return M(R(2, cls.TOTAL*s), (0, 0, 0), np.array([1, .34, 0])/np.hypot(1, .34)*lejos), cls.TOTAL*s
+
+    @classmethod
+    def apoyo(cls, x, y, n, off, d):
+        """La pisada número n de una pata: punto del suelo y hacia dónde mira."""
+        G, a = cls.cuerpo((n + d/2 + off)/cls.PASOS)
+        return (G @ [x, y, 0, 1])[:3], a
+
+    def pie(self, x, y, ph, d):
+        n, off = np.floor(ph), self.u*self.PASOS - ph
+        p, a = self.apoyo(x, y, n, off, d)
+        q = ph - n
+        if q > d:
+            v = (q - d)/(1 - d)
+            v = v*v*(3 - 2*v)
+            p2, a2 = self.apoyo(x, y, n + 1, off, d)
+            p, a = p + (p2 - p)*v, a + (a2 - a)*v
+        G, th = self.cuerpo(self.u)
+        k = (np.linalg.inv(G) @ np.r_[p, 1])[:2]
+        w = min(1, self.u/.1, (1 - self.u)/.1)  # empalma con el paso normal
+        w = w*w*(3 - 2*w)
+        return x + (k[0] - x)*w, y + (k[1] - y)*w, (a - th)*w
+
+
+def pose(name, t, walk=1., call=0., breath=0., giro=None):
     """Matrices de cada hueso, en el orden de bones(). t: fase del paso (0..1)."""
     a = A[name]
     g = dict(a["gait"])
@@ -172,6 +245,9 @@ def pose(name, t, walk=1., call=0., breath=0.):
     rel.append(R(2, 1.4*k*np.sin(T + .9)) @ R(0, nod + call*up[0]))
     rel.append(R(2, 1.6*k*np.sin(T + 1.1)) @ R(0, -nod*.9 + call*up[1]))
     P = root
+    if giro:  # la cabeza va por delante y el lomo la sigue
+        for i, v in enumerate((3, 5, 7, 9, 9)):
+            rel[i] = R(2, -v*giro.e) @ rel[i]
     for i, r in enumerate(rel):
         P = P @ M(r, s[i + 1], s[i + 1])
         out.append(P)
@@ -182,7 +258,7 @@ def pose(name, t, walk=1., call=0., breath=0.):
     n = len(a["tail"]) - 1
     for i in range(n):
         q = np.array(a["tail"][i], float)
-        P = P @ M(R(2, 5*np.sin(T - .55*i)*(.5 + i*.28)) @ R(0, (0 if name == "rata" else 2.2)*np.sin(2*T - .6*i)), q, q)
+        P = P @ M(R(2, 5*np.sin(T - .55*i)*(.5 + i*.28)) @ R(0, (0 if name == "rata" else 2.2)*np.sin(2*T - .6*i)) @ R(2, 0 if not giro else -5*giro.e), q, q)
         out.append(P)
     for sd in (1, -1):
         J = a["fore"][sd]
@@ -193,8 +269,8 @@ def pose(name, t, walk=1., call=0., breath=0.):
         rest = np.clip((cy - J[4][1])/(L/2), -1, 1)
         sc = out[3] @ M(R(0, -7*(reach - rest)*np.sign(1)), J[0], np.array(J[0]) + [0, 0, .012*np.cos(2*np.pi*(ph - .33))])
         out.append(sc)
-        leg(J[1:], out, sc, "fore", g, ph, walk)
-        leg(a["hind"][sd], out, root, "hind", g, PH[("hind", sd)], walk)
+        leg(J[1:], out, sc, "fore", g, ph, walk, giro)
+        leg(a["hind"][sd], out, root, "hind", g, PH[("hind", sd)], walk, giro)
     return np.array(out)
 
 
@@ -203,3 +279,25 @@ def gesto(name, u):
     e = u*u*(3 - 2*u)
     a = min(1, u*1.7)
     return pose(name, 0., walk=1 - a*a*(3 - 2*a), call=e)
+
+
+def vuelta(name, u):
+    """La media vuelta entera, ya colocada en el mundo. u: 0..1."""
+    return Giro.cuerpo(u)[0] @ pose(name, u*Giro.PASOS, giro=Giro(u))
+
+
+def regreso(name, t):
+    """El paso normal, de vuelta hacia el otro lado."""
+    return Giro.cuerpo(1)[0] @ pose(name, t)
+
+
+def fotograma(name, f):
+    """p12/32: paso; g5/12: gesto; v3/28: media vuelta; r12/32: paso de regreso."""
+    i, m = map(int, f[1:].split("/"))
+    if f[0] == "p":
+        return pose(name, i/m)
+    if f[0] == "r":
+        return regreso(name, i/m)
+    if f[0] == "v":  # sin repetir el primer ni el último instante, que son p0 y r0
+        return vuelta(name, (i + 1)/(m + 1))
+    return gesto(name, i/(m - 1))

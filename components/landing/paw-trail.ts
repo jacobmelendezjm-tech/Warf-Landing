@@ -14,24 +14,27 @@ const MAX = 96
  * Se guarda en anchos del animal, así que aguanta cambios de tamaño.
  */
 export function trackPaws(beast: Beast, trail: HTMLElement) {
-  const { stride, duty, ground, paws } = beast
+  const { stride, duty, ground } = beast
+  /** Donde la fase vale 0, desde el borde derecho. */
+  const home = -END - REST * stride
   const prints = new Map<string, HTMLElement>()
-  const last = paws.map(() => -Infinity)
+  const last = beast.paws.map(() => -Infinity)
   let facing = 0
 
-  const stamp = (way: number, i: number, n: number) => {
-    const key = `${way}/${i}/${n}`
+  const stamp = (
+    key: string,
+    kind: string,
+    x: number,
+    y: number,
+    rot: number
+  ) => {
     if (prints.has(key)) return
-    const paw = paws[i]
-    // Mientras pisa, lo que avanza el cuerpo es lo que retrocede el pie.
-    const at = paw.x + stride * (paw.off + n - REST)
-    const x = way > 0 ? at - END : 1 - END - at
     const el = document.createElement("i")
     el.className = "paw"
-    el.dataset.kind = paw.kind
-    el.style.left = `calc(100% + var(--size) * ${x.toFixed(4)})`
-    el.style.bottom = `calc(var(--size) * ${(paw.y - ground).toFixed(4)})`
-    if (way < 0) el.style.scale = "-1 1"
+    el.dataset.kind = kind
+    el.style.left = `calc(100% + var(--size) * ${(home + x).toFixed(4)})`
+    el.style.bottom = `calc(var(--size) * ${(y - ground).toFixed(4)})`
+    if (rot) el.style.setProperty("--rot", `${rot}deg`)
     trail.append(el)
     prints.set(key, el)
     if (prints.size > MAX) {
@@ -43,6 +46,7 @@ export function trackPaws(beast: Beast, trail: HTMLElement) {
 
   /** Avanza hasta `phase`; `from` es la fase en la que empezó a andar así. */
   const walk = (way: number, phase: number, from: number) => {
+    const paws = way > 0 ? beast.paws : beast.back
     // La huella asoma cuando el pie empieza a despegarse.
     const step = (at: number, i: number) =>
       Math.floor(at - paws[i].off - duty * 0.8)
@@ -51,10 +55,26 @@ export function trackPaws(beast: Beast, trail: HTMLElement) {
       paws.forEach((_, i) => (last[i] = step(start, i)))
       facing = way
     }
-    paws.forEach((_, i) => {
+    paws.forEach((paw, i) => {
       const now = step(phase, i)
-      for (let n = last[i] + 1; n <= now; n++) stamp(way, i, n)
+      for (let n = last[i] + 1; n <= now; n++)
+        stamp(
+          `${way}/${i}/${n}`,
+          paw.kind,
+          // Mientras pisa, lo que avanza el cuerpo es lo que retrocede el pie.
+          paw.x + way * stride * (paw.off + n),
+          paw.y,
+          way > 0 ? 0 : 180
+        )
       last[i] = Math.max(last[i], now)
+    })
+  }
+
+  /** Media vuelta en la marca `mark` (zancadas desde el final), por `turn`. */
+  const spin = (way: number, turn: number, mark: number) => {
+    beast.turn.forEach((s, i) => {
+      if (way > 0 ? turn >= s.up : turn <= s.down)
+        stamp(`v/${mark}/${i}`, s.kind, s.x + mark * stride, s.y, s.rot)
     })
   }
 
@@ -63,5 +83,5 @@ export function trackPaws(beast: Beast, trail: HTMLElement) {
     prints.clear()
     facing = 0
   }
-  return { walk, clear }
+  return { walk, spin, clear }
 }

@@ -36,14 +36,14 @@ for f in sorted(os.listdir(lam)):
         b = a[y - 60:y][a[y - 60:y, :, 3] > 250][:, :3]
         print("   bruma #%02x%02x%02x" % tuple(np.median(b, 0).astype(int)))
     print(name, hora, capa, "KB", kb)
-SEQ = [f"p{i:02d}" for i in range(32)] + [f"g{i:02d}" for i in range(12)]
+SEQ = [f"{k}{i:02d}" for k, n in (("p", 32), ("g", 12), ("v", 28), ("r", 32)) for i in range(n)]
 for name in ("tigre", "lobo", "rata"):
     A = [np.asarray(Image.open(os.path.join(som, f"{name}-{s}.png")).convert("RGBA"))[:, :, 3].astype(float) for s in SEQ]
     h, w = A[0].shape
     # los bordes se apagan: ni cortes ni manchas del fotograma vecino
     q = lambda n, m: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / m, 0, 1)
     fade = q(h, 10)[:, None] * q(w, 40)[None]
-    sheet = np.zeros((h * 11, w * 4), "u1")
+    sheet = np.zeros((h * 26, w * 4), "u1")
     for i, a in enumerate(A):
         y, x = i // 4 * h, i % 4 * w
         # la luz del cielo oscurece todo el recuadro un poco: fuera

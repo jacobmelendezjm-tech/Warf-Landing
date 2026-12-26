@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 import Lenis from "lenis"
 
+import "@/components/home-bundle"
 import { useCalm } from "@/lib/motion"
 import { setSmoothScroll } from "@/lib/scroll"
 

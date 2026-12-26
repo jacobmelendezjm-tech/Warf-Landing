@@ -1,17 +1,21 @@
 "use client"
 
 import * as React from "react"
+import { afterLoad } from "@/lib/lazy"
 import { SmartImage } from "@/components/ui/smart-image"
 import { Spinner } from "@/components/ui/spinner"
 
 import { cn } from "@/lib/utils"
 import rata from "@/public/photos/rata.webp"
 import { useCalm } from "@/lib/motion"
+import { useLight } from "@/lib/theme"
 
 /**
  * Pieza 3D de la portada: el retrato de la rata se forma con miles de
  * partículas que se reúnen al cargar («la conciencia emerge de la vida»),
- * tienen profundidad según la luz de la foto y se apartan del cursor.
+ * tienen profundidad según la luz de la foto y se apartan del cursor. Al pasar
+ * el cursor la foto desaparece y queda solo el puntillismo, en la tinta del
+ * tema: blanco en oscuro, negro en claro.
  *
  * La foto real se pinta primero (LCP rápido y alternativa sin WebGL o con
  * «reducir movimiento»). Three.js se descarga aparte, solo en el cliente.
@@ -25,6 +29,12 @@ export function HeroParticles({ className }: { className?: string }) {
   const [settled, setSettled] = React.useState(false)
   const [loading3d, setLoading3d] = React.useState(false)
   const calm = useCalm()
+  const light = useLight()
+  // La lee cada fotograma: cambiar de tema no vuelve a montar la escena.
+  const inkRef = React.useRef(0)
+  React.useEffect(() => {
+    inkRef.current = light ? 1 : 0
+  }, [light])
 
   React.useEffect(() => {
     const wrap = wrapRef.current
@@ -40,13 +50,15 @@ export function HeroParticles({ className }: { className?: string }) {
     const loadingFrame = requestAnimationFrame(() => setLoading3d(true))
 
     ;(async () => {
+      await afterLoad()
+      if (disposed) return
       const THREE = await import("three")
       const img = await loadImage(rata.src)
       if (disposed) return
 
       const coarse = window.matchMedia("(pointer: coarse)").matches
       const small = window.innerWidth < 768
-      const cols = small ? 120 : 190
+      const cols = small ? 190 : 300
       const rows = Math.round((cols * img.height) / img.width)
 
       // Muestreo de la foto: luz → presencia, tamaño y profundidad.
@@ -57,16 +69,20 @@ export function HeroParticles({ className }: { className?: string }) {
       ctx2d.drawImage(img, 0, 0, cols, rows)
       const data = ctx2d.getImageData(0, 0, cols, rows).data
 
-      let maxLum = 0
-      const lums = new Float32Array(cols * rows)
-      for (let i = 0; i < cols * rows; i++) {
-        const r = data[i * 4] / 255
-        const g = data[i * 4 + 1] / 255
-        const b = data[i * 4 + 2] / 255
-        const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        lums[i] = l
-        if (l > maxLum) maxLum = l
-      }
+      // La misma foto desenfocada: lo que destaca sobre ella es detalle (pelo,
+      // bigotes, borde de la oreja) y se dibuja aunque la zona sea oscura.
+      const mini = document.createElement("canvas")
+      mini.width = Math.round(cols / 9)
+      mini.height = Math.round(rows / 9)
+      const miniCtx = mini.getContext("2d")!
+      miniCtx.imageSmoothingQuality = "high"
+      miniCtx.drawImage(off, 0, 0, mini.width, mini.height)
+      ctx2d.drawImage(mini, 0, 0, cols, rows)
+      const soft = ctx2d.getImageData(0, 0, cols, rows).data
+      const lum = (d: Uint8ClampedArray, i: number) =>
+        (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) /
+        255
+      const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
       const worldH = 2
       const worldW = (worldH * cols) / rows
@@ -77,18 +93,20 @@ export function HeroParticles({ className }: { className?: string }) {
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           // Fondo fuera: solo cuenta la luz por encima del gris del estudio.
-          const n = lums[y * cols + x] / maxLum
-          if (n < 0.21) continue
-          const l = Math.pow((n - 0.21) / 0.79, 0.6)
+          const i = y * cols + x
+          const n = lum(data, i)
+          const base = Math.pow(clamp((n - 0.1) / 0.52), 0.6)
+          const l = clamp(base + clamp((n - lum(soft, i)) * 4, -0.25, 0.6))
+          if (l < 0.08) continue
           // Bordes difuminados para que no se lea el rectángulo de la foto.
           const edge = Math.min(x / cols, 1 - x / cols, y / rows, 1 - y / rows)
-          const fade = Math.min(edge / 0.12, 1)
-          if (Math.random() > Math.min(l * 2.4, 1) * fade) continue
+          const fade = Math.min(edge / 0.06, 1)
+          if (Math.random() > Math.min(l * 1.5, 1) * fade) continue
           const jx = (Math.random() - 0.5) / cols
           const jy = (Math.random() - 0.5) / rows
           const tx = (x / cols - 0.5 + jx) * worldW
           const ty = (0.5 - y / rows + jy) * worldH
-          const tz = (l - 0.45) * 0.55 + (Math.random() - 0.5) * 0.04
+          const tz = (base - 0.45) * 0.5 + (Math.random() - 0.5) * 0.04
           targets.push(tx, ty, tz)
           // Origen: una nube amplia y profunda.
           const a = Math.random() * Math.PI * 2
@@ -124,7 +142,8 @@ export function HeroParticles({ className }: { className?: string }) {
         uTime: { value: 0 },
         uMouse: { value: new THREE.Vector2(9, 9) },
         uHover: { value: 0 },
-        uSize: { value: (small ? 20 : 17) * dpr },
+        uInk: { value: inkRef.current }, // 0 = blanca, 1 = negra
+        uSize: { value: (small ? 13 : 11.5) * dpr },
       }
 
       const material = new THREE.ShaderMaterial({
@@ -141,7 +160,6 @@ export function HeroParticles({ className }: { className?: string }) {
           uniform float uHover;
           uniform float uSize;
           varying float vLum;
-          varying float vHeat;
           void main() {
             float delay = aRand * 0.45;
             float p = clamp((uProgress - delay) / 0.55, 0.0, 1.0);
@@ -153,28 +171,26 @@ export function HeroParticles({ className }: { className?: string }) {
             // El cursor aparta las partículas y las acerca a cámara.
             vec2 d = pos.xy - uMouse;
             float dist = length(d);
-            float force = smoothstep(0.38, 0.0, dist) * uHover * p;
-            pos.xy += normalize(d + 1e-5) * force * 0.16;
-            pos.z += force * 0.35;
+            float force = smoothstep(0.26, 0.0, dist) * uHover * p;
+            pos.xy += normalize(d + 1e-5) * force * 0.07;
+            pos.z += force * 0.22;
             vec4 mv = modelViewMatrix * vec4(pos, 1.0);
             gl_Position = projectionMatrix * mv;
             gl_PointSize = uSize * (0.45 + aLum * 0.9) / -mv.z;
             vLum = aLum;
-            vHeat = force;
           }
         `,
         fragmentShader: /* glsl */ `
           varying float vLum;
-          varying float vHeat;
+          uniform float uInk;
           void main() {
             vec2 c = gl_PointCoord - 0.5;
             float d = length(c);
             if (d > 0.5) discard;
             float soft = smoothstep(0.5, 0.05, d);
-            vec3 cloud = vec3(0.96);
-            vec3 signal = vec3(0.863, 0.149, 0.149);
-            vec3 col = mix(cloud * (0.5 + 0.6 * vLum), signal, clamp(vHeat * 1.6, 0.0, 1.0));
-            gl_FragColor = vec4(col, soft * (0.45 + 0.55 * vLum));
+            vec3 col = mix(vec3(0.96) * (0.6 + 0.5 * vLum), vec3(0.06), uInk);
+            float a = mix(0.45 + 0.55 * vLum, 0.6 + 0.4 * vLum, uInk);
+            gl_FragColor = vec4(col, soft * a);
           }
         `,
       })
@@ -193,12 +209,12 @@ export function HeroParticles({ className }: { className?: string }) {
       renderer.setPixelRatio(dpr)
 
       const resize = () => {
-        const { width, height } = wrap.getBoundingClientRect()
+        const { width, height } = canvas.getBoundingClientRect()
         if (!width || !height) return
         renderer.setSize(width, height, false)
         camera.aspect = width / height
         // Encaja el retrato entero, con aire alrededor.
-        const fit = 1.12
+        const fit = 1.04
         const halfFov = THREE.MathUtils.degToRad(camera.fov / 2)
         const distH = ((worldH / 2) * fit) / Math.tan(halfFov)
         const distW = ((worldW / 2) * fit) / (Math.tan(halfFov) * camera.aspect)
@@ -212,7 +228,7 @@ export function HeroParticles({ className }: { className?: string }) {
       // Puntero → coordenadas del plano z = 0.
       const pointer = { x: 0, y: 0, inside: false }
       const onMove = (e: PointerEvent) => {
-        const r = wrap.getBoundingClientRect()
+        const r = canvas.getBoundingClientRect()
         const nx = ((e.clientX - r.left) / r.width) * 2 - 1
         const ny = -(((e.clientY - r.top) / r.height) * 2 - 1)
         pointer.x = nx
@@ -240,6 +256,7 @@ export function HeroParticles({ className }: { className?: string }) {
         if (!visible || document.hidden) return
         const t = (performance.now() - t0) / 1000
         uniforms.uTime.value = t
+        uniforms.uInk.value += (inkRef.current - uniforms.uInk.value) * 0.12
         uniforms.uProgress.value = Math.min(t / assemble, 1)
 
         const halfH =
@@ -298,10 +315,16 @@ export function HeroParticles({ className }: { className?: string }) {
     <div
       ref={wrapRef}
       className={cn("surface-dark group/hero relative rounded-xl", className)}
+      // Sin fondo propio: al irse la foto, las partículas quedan sobre la página.
+      style={{ backgroundColor: "transparent" }}
     >
       <div
         aria-hidden="true"
-        className="halo-signal pointer-events-none absolute -inset-[15%]"
+        className={cn(
+          "halo-signal pointer-events-none absolute -inset-[15%] transition-opacity duration-700",
+          ready && !settled && "opacity-0",
+          settled && "pointer-fine:group-hover/hero:opacity-0"
+        )}
       />
       <SmartImage
         src={rata}
@@ -310,9 +333,9 @@ export function HeroParticles({ className }: { className?: string }) {
         priority
         sizes="(min-width: 1024px) 42vw, (min-width: 768px) 75vw, 100vw"
         className={cn(
-          "rounded-xl object-cover object-[60%_50%] transition-opacity duration-[1200ms] ease-out",
+          "rounded-xl object-cover object-[60%_50%] transition-opacity duration-700 ease-out",
           ready && !settled && "opacity-0",
-          settled && "pointer-fine:group-hover/hero:opacity-15"
+          settled && "pointer-fine:group-hover/hero:opacity-0"
         )}
       />
       {loading3d ? (
@@ -328,7 +351,8 @@ export function HeroParticles({ className }: { className?: string }) {
         ref={canvasRef}
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 size-full transition-opacity duration-700",
+          // Algo mayor que la foto: los bigotes no se cortan en el borde.
+          "pointer-events-none absolute -inset-[9%] size-[118%] max-w-none transition-opacity duration-700",
           ready && !settled ? "opacity-100" : "opacity-0",
           settled && "pointer-fine:group-hover/hero:opacity-100"
         )}
