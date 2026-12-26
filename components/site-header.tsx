@@ -2,15 +2,18 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { ArrowRightIcon, MenuIcon, XIcon } from "lucide-react"
 
 import { Logo } from "@/components/logo"
 import { buttonVariants } from "@/components/ui/button"
+import { scrollToTop } from "@/lib/scroll"
 import { navLinks } from "@/lib/site"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
 export function SiteHeader() {
+  const pathname = usePathname()
   const [open, setOpen] = React.useState(false)
   const [scrolled, setScrolled] = React.useState(false)
   const [active, setActive] = React.useState<string | null>(null)
@@ -67,6 +70,16 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
+  // En la portada, el logotipo sube al principio; en otra página, lleva a ella.
+  const onLogo = (e: React.MouseEvent) => {
+    setOpen(false)
+    if (pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return
+    e.preventDefault()
+    if (window.location.hash) window.history.replaceState(null, "", "/")
+    scrollToTop()
+  }
+
   return (
     <header
       data-scrolled={scrolled || undefined}
@@ -92,6 +105,7 @@ export function SiteHeader() {
         {/* Espacio de seguridad alrededor del logotipo: py-2 + px-1. */}
         <Link
           href="/"
+          onClick={onLogo}
           className="rounded-md px-1 py-2"
           aria-label="WARF, ir al inicio"
         >

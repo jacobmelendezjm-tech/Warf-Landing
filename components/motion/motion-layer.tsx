@@ -9,6 +9,7 @@ import { SplitText } from "gsap/SplitText"
 import Lenis from "lenis"
 
 import { useCalm } from "@/lib/motion"
+import { setSmoothScroll } from "@/lib/scroll"
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText)
 
@@ -46,12 +47,14 @@ export function MotionLayer() {
       anchors: { offset: -88 },
       autoRaf: false,
     })
+    setSmoothScroll(lenis)
     lenis.on("scroll", ScrollTrigger.update)
     const tick = (time: number) => lenis.raf(time * 1000)
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
     return () => {
       gsap.ticker.remove(tick)
+      setSmoothScroll(null)
       lenis.destroy()
     }
   }, [calm])
