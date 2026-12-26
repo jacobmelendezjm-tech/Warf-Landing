@@ -11,6 +11,11 @@ const gzip = {
 
 const plain = { type: "query", key: "plain" } as const
 
+const cache = (seconds: number, extra = "") => ({
+  key: "Cache-Control",
+  value: `public, max-age=${seconds}${extra}`,
+})
+
 const nextConfig: NextConfig = {
   // Sin el botón flotante de Next.js en localhost (los errores sí se muestran).
   devIndicators: false,
@@ -63,6 +68,14 @@ const nextConfig: NextConfig = {
   }),
   // La misma dirección puede responder HTML o Markdown (ver proxy.ts).
   headers: async () => [
+    // Imágenes de los animales: con versión en la dirección (ART en lib/beasts).
+    {
+      source: "/:animal(tigre|lobo|rata)/:ruta*",
+      has: [{ type: "query", key: "v" }],
+      headers: [cache(31536000, ", immutable")],
+    },
+    { source: "/icon.png", headers: [cache(2592000)] },
+    { source: "/:carpeta(vendor|video)/:ruta*", headers: [cache(604800)] },
     {
       source: "/((?!_next/|.*\\.).*)",
       headers: [

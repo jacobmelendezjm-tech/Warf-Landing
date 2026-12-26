@@ -2,7 +2,13 @@
 
 import * as React from "react"
 
-import { CALL_FRAMES, TURN_FRAMES, WALK_FRAMES, type Beast } from "@/lib/beasts"
+import {
+  ART,
+  CALL_FRAMES,
+  TURN_FRAMES,
+  WALK_FRAMES,
+  type Beast,
+} from "@/lib/beasts"
 import { useCalm } from "@/lib/motion"
 
 /** Qué hace el animal en este instante. */
@@ -49,7 +55,7 @@ export function playBeast(beast: Beast, root: Element) {
     const queue = [...ORDER]
     const worker = async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
-        const file = `${folder}/${String(i).padStart(2, "0")}.avif`
+        const file = `${folder}/${String(i).padStart(2, "0")}.avif${ART}`
         const res = await fetch(file, { signal: abort.signal })
         if (!res.ok) throw new Error(file)
         // Al tamaño en que se ve: son muchos y ocupan memoria.
@@ -154,14 +160,14 @@ export function RenderedBeast({ beast }: { beast: Beast }) {
       <div
         className="beast-shadow"
         style={{
-          backgroundImage: `url(/${beast.name}/sombra.webp)`,
+          backgroundImage: `url(/${beast.name}/sombra.webp${ART})`,
           backgroundPosition: shadowCell(calm === false ? 0 : TURN - 1),
         }}
       />
       {calm === false && <canvas />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/${beast.name}/${calm === false ? "foto" : "llamada"}.webp`}
+        src={`/${beast.name}/${calm === false ? "foto" : "llamada"}.webp${ART}`}
         alt=""
         width={beast.width}
         height={beast.height}

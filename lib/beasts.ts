@@ -36,6 +36,12 @@ export type Beast = {
 
 export const WALK_FRAMES = 32
 export const CALL_FRAMES = 12
+/**
+ * Versión de las imágenes de `public/{tigre,lobo,rata}`. El navegador las
+ * guarda un año: al cambiar cualquiera, sube este número aquí y en globals.css.
+ */
+export const ART = "?v=1"
+
 export const TURN_FRAMES = 28
 
 // Zancada y pisadas salen del mismo esqueleto y la misma cámara que pintan al

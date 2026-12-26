@@ -816,8 +816,8 @@ section:has([data-signup="done"]) .signup-halo {
   background-image: var(--plate-front);
 }
 .walk[data-beast="tigre"] .walk-stage {
-  --plate: url("/tigre/lugar/noche-fondo.avif");
-  --plate-front: url("/tigre/lugar/noche-frente.avif");
+  --plate: url("/tigre/lugar/noche-fondo.avif?v=1");
+  --plate-front: url("/tigre/lugar/noche-frente.avif?v=1");
   --sky: #451a16;
   --sky-top: #170b0c;
   --sun: radial-gradient(circle at 50% 40%, #ff5a3c, #dc2626 45%, #a81b1b);
@@ -825,8 +825,8 @@ section:has([data-signup="done"]) .signup-halo {
   --shade: 0.85;
 }
 html[data-theme="light"] .walk[data-beast="tigre"] .walk-stage {
-  --plate: url("/tigre/lugar/dia-fondo.avif");
-  --plate-front: url("/tigre/lugar/dia-frente.avif");
+  --plate: url("/tigre/lugar/dia-fondo.avif?v=1");
+  --plate-front: url("/tigre/lugar/dia-frente.avif?v=1");
   --sky: #ecd6b4;
   --sky-top: #f6e9d3;
   --sun: radial-gradient(circle, #fffaf0 40%, #ffeccb);
@@ -834,46 +834,46 @@ html[data-theme="light"] .walk[data-beast="tigre"] .walk-stage {
   --shade: 0.75;
 }
 .walk[data-beast="rata"] .walk-stage {
-  --plate: url("/rata/lugar/noche-fondo.avif");
-  --plate-front: url("/rata/lugar/noche-frente.avif");
+  --plate: url("/rata/lugar/noche-fondo.avif?v=1");
+  --plate-front: url("/rata/lugar/noche-frente.avif?v=1");
   --sky: #465a57;
   --sky-top: #1d2928;
   --shade: 0.9;
 }
 html[data-theme="light"] .walk[data-beast="rata"] .walk-stage {
-  --plate: url("/rata/lugar/dia-fondo.avif");
-  --plate-front: url("/rata/lugar/dia-frente.avif");
+  --plate: url("/rata/lugar/dia-fondo.avif?v=1");
+  --plate-front: url("/rata/lugar/dia-frente.avif?v=1");
   --sky: #cfd0bb;
   --sky-top: #e9ebdc;
   --shade: 0.8;
 }
 .walk[data-beast="lobo"] .walk-stage {
-  --plate: url("/lobo/lugar/noche-fondo.avif");
-  --plate-front: url("/lobo/lugar/noche-frente.avif");
+  --plate: url("/lobo/lugar/noche-fondo.avif?v=1");
+  --plate-front: url("/lobo/lugar/noche-frente.avif?v=1");
   --sky: #30425a;
   --sky-top: #0b111b;
   --shade: 0.55;
 }
 @media (max-width: 767px) {
   .walk[data-beast="tigre"] .walk-stage {
-    --plate: url("/tigre/lugar/noche-fondo-m.avif");
-    --plate-front: url("/tigre/lugar/noche-frente-m.avif");
+    --plate: url("/tigre/lugar/noche-fondo-m.avif?v=1");
+    --plate-front: url("/tigre/lugar/noche-frente-m.avif?v=1");
   }
   html[data-theme="light"] .walk[data-beast="tigre"] .walk-stage {
-    --plate: url("/tigre/lugar/dia-fondo-m.avif");
-    --plate-front: url("/tigre/lugar/dia-frente-m.avif");
+    --plate: url("/tigre/lugar/dia-fondo-m.avif?v=1");
+    --plate-front: url("/tigre/lugar/dia-frente-m.avif?v=1");
   }
   .walk[data-beast="rata"] .walk-stage {
-    --plate: url("/rata/lugar/noche-fondo-m.avif");
-    --plate-front: url("/rata/lugar/noche-frente-m.avif");
+    --plate: url("/rata/lugar/noche-fondo-m.avif?v=1");
+    --plate-front: url("/rata/lugar/noche-frente-m.avif?v=1");
   }
   html[data-theme="light"] .walk[data-beast="rata"] .walk-stage {
-    --plate: url("/rata/lugar/dia-fondo-m.avif");
-    --plate-front: url("/rata/lugar/dia-frente-m.avif");
+    --plate: url("/rata/lugar/dia-fondo-m.avif?v=1");
+    --plate-front: url("/rata/lugar/dia-frente-m.avif?v=1");
   }
   .walk[data-beast="lobo"] .walk-stage {
-    --plate: url("/lobo/lugar/noche-fondo-m.avif");
-    --plate-front: url("/lobo/lugar/noche-frente-m.avif");
+    --plate: url("/lobo/lugar/noche-fondo-m.avif?v=1");
+    --plate-front: url("/lobo/lugar/noche-frente-m.avif?v=1");
   }
 }
 .walk-ground {
@@ -991,7 +991,7 @@ html[data-theme="light"] .walk[data-beast="rata"] .walk-stage {
   translate: -50% calc(30% - var(--p) * 30%);
 }
 .walk[data-near] .walk-moon {
-  background: url("/lobo/luna.webp") center / cover;
+  background: url("/lobo/luna.webp?v=1") center / cover;
 }
 .walk-stars {
   position: absolute;

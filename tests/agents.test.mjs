@@ -4,7 +4,7 @@
  *   BASE_URL=https://… npm run test:agents   → web publicada
  */
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 
 const base = process.env.BASE_URL ?? "http://localhost:3000"
@@ -157,4 +157,30 @@ test("la primera carga es ligera y llega en gzip", async (t) => {
   })
   assert.equal(plain.headers.get("content-encoding"), null)
   assert.match(await plain.text(), /<\/html>/)
+})
+
+test("las imágenes de los animales y el icono se guardan en el navegador", async () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8")
+  const v = read("lib/beasts.ts").match(/ART = "(\?v=\d+)"/)[1]
+  const urls = [
+    ...read("app/globals.css").matchAll(/url\("(\/(?:tigre|lobo|rata)\/.*?)"/g),
+  ].map((m) => m[1])
+  assert.ok(urls.length > 10)
+  for (const url of urls) assert.ok(url.endsWith(v), url)
+
+  const frames = ["tigre", "lobo", "rata"].flatMap((a) => [
+    `/${a}/foto.webp${v}`,
+    `/${a}/sombra.webp${v}`,
+    `/${a}/800/103.avif${v}`,
+  ])
+  const icon = (await (await get("/")).text()).match(
+    /rel="icon" href="([^"]+)"/
+  )[1]
+  for (const url of [...new Set(urls), ...frames, icon]) {
+    const r = await get(url, "*/*")
+    await r.arrayBuffer()
+    assert.equal(r.status, 200, url)
+    const age = r.headers.get("cache-control").match(/max-age=(\d+)/)?.[1]
+    assert.ok(Number(age) >= 2592000, `${url}: ${age}`)
+  }
 })
