@@ -202,3 +202,12 @@ test("las imágenes de los animales y el icono se guardan en el navegador", asyn
     assert.ok(Number(age) >= 2592000, `${url}: ${age}`)
   }
 })
+
+test("la letra provisional mide lo mismo que Inter en cada grosor", async () => {
+  const html = await (
+    await fetch(`${base}/`, { headers: { accept: "text/html" } })
+  ).text()
+  const faces = html.match(/@font-face\s*\{[^}]*Inter Espera[^}]*\}/g) ?? []
+  assert.equal(faces.length, 3, "un ajuste por grosor: 300, 700 y 900")
+  for (const face of faces) assert.match(face, /size-adjust/)
+})

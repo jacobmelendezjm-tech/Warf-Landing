@@ -17,6 +17,10 @@ const inter = Inter({
   weight: ["300", "700", "900"],
   variable: "--font-sans",
   display: "swap",
+  // Mientras llega, «Inter Espera» (globals.css) ocupa lo mismo en cada grosor.
+  // La que genera Next solo ajusta un grosor y el titular cambiaba de altura.
+  adjustFontFallback: false,
+  fallback: ["Inter Espera", "Arial", "sans-serif"],
 })
 
 export const metadata: Metadata = {

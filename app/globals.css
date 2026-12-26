@@ -5,6 +5,40 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
+ * Letra provisional mientras se descarga Inter: Arial, con el ancho y el alto
+ * de Inter en cada grosor. Así nada se mueve al cambiar una por otra.
+ */
+@font-face {
+  font-family: "Inter Espera";
+  font-weight: 300;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 104.8%;
+  ascent-override: 92.44%;
+  descent-override: 23.02%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Espera";
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 100.9%;
+  ascent-override: 96.01%;
+  descent-override: 23.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Espera";
+  font-weight: 900;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 104.6%;
+  ascent-override: 92.61%;
+  descent-override: 23.06%;
+  line-gap-override: 0%;
+}
+
+/*
  * WARF brand tokens (Brand Guidelines, pág. 3):
  *   Obsidian    #171717  fondo predominante (~70 %)
  *   Cloud       #f5f5f5  texto y superficies claras (~25 %)
