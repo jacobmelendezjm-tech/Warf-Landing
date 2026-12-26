@@ -12,19 +12,47 @@ import type { NextApiRequest, NextApiResponse } from "next"
  */
 const FILE = /^_next\/static\/(?:[\w~-]+\/)*[\w.~-]+\.(js|css)$/
 
-/** Pasa los archivos de código de <head> al final de <body>. */
-function scriptsLast(html: string) {
-  const cut = html.indexOf("</head>")
-  const end = html.lastIndexOf("</body>")
-  if (cut < 0 || end < cut) return html
-  const moved: string[] = []
-  const head = html
-    .slice(0, cut)
-    .replace(/<script\b[^>]*\ssrc="[^"]*"[^>]*><\/script>/g, (tag) => {
-      moved.push(tag)
-      return ""
+/**
+ * Pide el código cuando la página ya ha cargado, o antes si alguien la toca.
+ * La portada se ve entera sin él: solo añade movimiento e interacción.
+ */
+const LOADER = `(files=>{let done;const events=["pointerdown","pointermove","touchstart","keydown","wheel","scroll"];const start=()=>{if(done)return;done=1;events.forEach(e=>removeEventListener(e,start,true));files.forEach(src=>{const s=document.createElement("script");s.src=src;document.head.append(s)})};events.forEach(e=>addEventListener(e,start,{capture:true,passive:true}));const idle=()=>window.requestIdleCallback?requestIdleCallback(start,{timeout:500}):setTimeout(start,100);document.readyState==="complete"?idle():addEventListener("load",idle,{once:true})})`
+
+/** Mete los estilos en la página y deja el código para después de cargar. */
+async function lighten(html: string, read: (path: string) => Promise<string>) {
+  const styles = new Map<string, string>()
+  const link =
+    /<link rel="stylesheet" href="(\/_next\/static\/[^"?]+\.css)"[^>]*>/g
+  await Promise.all(
+    [...html.matchAll(link)].map(async ([, path]) => {
+      const css = await read(path)
+      if (/<\/style/i.test(css)) throw new Error("estilos no válidos")
+      // Las direcciones relativas lo son al archivo, no a la página.
+      styles.set(
+        path,
+        css.replace(
+          /url\((["']?)(\.\.?\/[^"')]+)\1\)/g,
+          (_, quote, url) =>
+            `url(${quote}${new URL(url, `http://x${path}`).pathname}${quote})`
+        )
+      )
     })
-  return head + html.slice(cut, end) + moved.join("") + html.slice(end)
+  )
+
+  const files: string[] = []
+  const page = html
+    .replace(link, (_, path) => `<style>${styles.get(path)}</style>`)
+    .replace(/<link rel="preload" as="script"[^>]*>/g, "")
+    .replace(
+      /<script\b(?![^>]*\snomodule)[^>]*\ssrc="(\/_next\/static\/[^"]+)"[^>]*><\/script>/gi,
+      (_, path) => {
+        files.push(path)
+        return ""
+      }
+    )
+  const end = page.lastIndexOf("</body>")
+  if (end < 0 || !files.length) throw new Error("portada inesperada")
+  return `${page.slice(0, end)}<script>${LOADER}(${JSON.stringify(files)})</script>${page.slice(end)}`
 }
 
 export default async function handler(
@@ -55,7 +83,15 @@ export default async function handler(
       : type.includes("text/html") && text.includes("</html>")
     if (source.status !== 200 || !good) throw new Error("respuesta inesperada")
 
-    const body = gzipSync(isFile ? text : scriptsLast(text), { level: 9 })
+    const read = async (path: string) => {
+      const css = await fetch(`${origin}${path}?plain=1`, { headers })
+      if (!css.ok || !css.headers.get("content-type")?.includes("css"))
+        throw new Error("estilos inesperados")
+      return css.text()
+    }
+    const body = gzipSync(isFile ? text : await lighten(text, read), {
+      level: 9,
+    })
     const etag = `"${createHash("sha1").update(body).digest("base64url")}"`
     res.setHeader("Content-Type", type)
     res.setHeader("ETag", etag)

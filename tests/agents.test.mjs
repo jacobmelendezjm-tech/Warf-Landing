@@ -135,16 +135,29 @@ test("la primera carga es ligera y llega en gzip", async (t) => {
   assert.equal(page.headers.get("content-encoding"), "gzip")
   assert.match(html, /<\/html>/)
 
+  // Ni código ni estilos aparte en la primera carga: los estilos van dentro y
+  // el código se pide al terminar de cargar.
   const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map((m) => m[0])
-  const scripts = tags.filter((s) => /\ssrc=/.test(s) && !/nomodule/i.test(s))
-  const styles = tags.filter((s) => /rel="stylesheet"/.test(s))
-  assert.ok(scripts.length >= 2, "faltan archivos de código")
-  const head = html.slice(0, html.indexOf("</head>"))
-  assert.doesNotMatch(head, /<script\b[^>]*\ssrc=/, "código en la cabecera")
-  assert.ok(scripts.length <= 3, `${scripts.length} archivos de código`)
-  assert.ok(styles.length <= 2, `${styles.length} archivos de estilos`)
-  for (const tag of [...scripts, ...styles]) {
-    const path = tag.match(/(?:src|href)="([^"]+)"/)[1]
+  for (const tag of tags) {
+    assert.ok(!/\ssrc=/.test(tag) || /nomodule/i.test(tag), tag)
+    assert.doesNotMatch(tag, /rel="stylesheet"|as="script"/)
+  }
+  const css = [...html.matchAll(/<style>([^]*?)<\/style>/g)]
+    .map((m) => m[1])
+    .join("")
+  assert.ok(css.length > 50_000, `solo ${css.length} de estilos`)
+  assert.doesNotMatch(css, /url\(["']?\.\.?\//, "dirección relativa")
+  const files = JSON.parse(
+    html.match(/\}\)\((\["\/_next[^\]]+\])\)<\/script>/)[1]
+  )
+  assert.ok(files.length >= 2 && files.length <= 3, files.join())
+  const own = [...css.matchAll(/url\(["']?(\/_next\/[^"')]+)/g)].map(
+    (m) => m[1]
+  )
+  for (const url of new Set(own))
+    assert.equal((await fetch(new URL(url, base))).status, 200, url)
+
+  for (const path of files) {
     const file = await fetch(new URL(path, base), {
       headers: { "accept-encoding": encoding },
     })
